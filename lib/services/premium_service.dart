@@ -85,11 +85,11 @@ class PremiumPlan {
 /// (api/) and kept apart from what Play reports, so that Play finding no
 /// subscription does not switch them off.
 class PremiumService extends ChangeNotifier {
-  PremiumService._() : _live = true;
+  PremiumService._() : _live = true, _play = true;
 
   /// A service with no Play Store or Google account behind it, for tests.
   @visibleForTesting
-  PremiumService.forTesting() : _live = false;
+  PremiumService.forTesting({bool play = false}) : _live = false, _play = play;
 
   static final PremiumService instance = PremiumService._();
 
@@ -105,9 +105,19 @@ class PremiumService extends ChangeNotifier {
       '.apps.googleusercontent.com';
 
   final bool _live;
+
+  /// Whether Google Play is asked at all. Tests turn it on with a fake Play.
+  final bool _play;
   StreamSubscription<List<PurchaseDetails>>? _purchaseSub;
   Completer<PremiumOutcome>? _pendingPurchase;
+  Completer<void>? _restoreAnswer;
   bool _sawActiveSubscription = false;
+
+  /// How long to wait for Play to list this account's subscriptions before
+  /// leaving Premium as it was.
+  @visibleForTesting
+  Duration restoreWait = const Duration(seconds: 15);
+
   bool _signInReady = false;
 
   /// What Google Play last reported.
@@ -274,12 +284,22 @@ class PremiumService extends ChangeNotifier {
   }
 
   /// Asks Play which subscriptions this account holds. Play only reports
-  /// active ones, so hearing nothing back means Premium has lapsed.
+  /// active ones, so an answer without one means Premium has lapsed.
+  ///
+  /// Play throws when it cannot answer, and otherwise sends its list on the
+  /// purchase stream, empty or not. Premium is only taken away once that list
+  /// has arrived: a slow phone or network that keeps it waiting must not lock
+  /// a paying family out, so waiting too long throws like any other failure
+  /// to reach Play, and the cached state stands.
   Future<bool> _refreshFromPlay() async {
     _sawActiveSubscription = false;
-    await InAppPurchase.instance.restorePurchases();
-    // The results arrive on the purchase stream just after the call returns.
-    await Future<void>.delayed(const Duration(seconds: 2));
+    final answer = _restoreAnswer = Completer<void>();
+    try {
+      await InAppPurchase.instance.restorePurchases();
+      await answer.future.timeout(restoreWait);
+    } finally {
+      if (identical(_restoreAnswer, answer)) _restoreAnswer = null;
+    }
     if (!_sawActiveSubscription && _subscribed) {
       _setPremium(false);
     }
@@ -287,6 +307,17 @@ class PremiumService extends ChangeNotifier {
   }
 
   Future<void> _onPurchases(List<PurchaseDetails> purchases) async {
+    // Play's answer to restorePurchases is one batch of restored purchases,
+    // or an empty one. A batch from a purchase in progress is not that answer.
+    final restoreAnswer = _restoreAnswer;
+    if (restoreAnswer != null &&
+        !restoreAnswer.isCompleted &&
+        purchases.every((p) => p.status == PurchaseStatus.restored)) {
+      if (purchases.any((p) => p.productID == productId)) {
+        _sawActiveSubscription = true;
+      }
+      restoreAnswer.complete();
+    }
     for (final p in purchases) {
       if (p.productID != productId) continue;
       switch (p.status) {
@@ -565,7 +596,7 @@ class PremiumService extends ChangeNotifier {
 
   /// Looks for a subscription this Google Play account already has.
   Future<PremiumOutcome> restore() async {
-    if (!_live) return PremiumOutcome.unavailable;
+    if (!_play) return PremiumOutcome.unavailable;
     try {
       if (!await _connect()) return PremiumOutcome.unavailable;
       return await _refreshFromPlay()

@@ -54,6 +54,9 @@ dev_dependencies:
 
   flutter_lints: ^5.0.0
 
+  # Lets tests stand in a fake Google Play for in_app_purchase
+  in_app_purchase_platform_interface: ^1.4.1
+
 flutter:
   uses-material-design: true
 
