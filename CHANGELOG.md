@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.3
+
+A fix for paying families on slow connections.
+
+### Fixed
+
+- **Premium no longer locks for a subscriber when Google Play is slow.**
+  Opening the app checked the subscription for only two seconds and locked
+  the stories if Google Play had not answered by then. It now waits for
+  Play's answer, and keeps Premium if Play cannot be reached.
+
 ## 1.3.2
 
 Codes that open Premium for free: VIP codes for people we choose, and school
