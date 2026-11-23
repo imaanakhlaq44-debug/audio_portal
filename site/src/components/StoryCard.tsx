@@ -13,14 +13,32 @@ import {
   themeLabel,
   totalMinutes,
 } from '@/data/stories';
+import { useT } from '@/components/LanguageProvider';
 import type { Series } from '@/data/types';
 
 /**
  * One series: the cover, what it is about, and a play button that starts
  * its free preview in the mini player without leaving the page.
  */
+const themeLabelUr: Record<string, string> = {
+  fairness: 'انصاف',
+  honesty: 'سچائی',
+  kindness: 'مہربانی',
+  respect: 'احترام',
+  gratitude: 'شکر',
+  patience: 'صبر',
+  adam: 'انبیاء',
+  idris: 'انبیاء',
+  nuh: 'انبیاء',
+  hud: 'انبیاء',
+  salih: 'انبیاء',
+  ibrahim: 'انبیاء',
+  lut: 'انبیاء',
+};
+
 export function StoryCard({ series }: { series: Series }) {
   const { play, current, isPlaying } = usePlayer();
+  const t = useT();
   const first = series.episodes[0];
   const active = current?.episode.id === first.id;
 
@@ -37,15 +55,18 @@ export function StoryCard({ series }: { series: Series }) {
           sizes="(max-width: 640px) 70vw, (max-width: 1024px) 40vw, 260px"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
-        <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3
+        <span className="absolute start-3 top-3 rounded-full bg-white/90 px-3
           py-1 text-xs font-bold text-pink-deep">
-          {themeLabel(series)}
+          {t(themeLabel(series), themeLabelUr[series.cover] ?? 'کہانیاں')}
         </span>
 
         <button
           type="button"
           onClick={() => play(series, first)}
-          aria-label={`Play the free preview of ${series.title}`}
+          aria-label={t(
+            `Play the free preview of ${series.title}`,
+            `${series.title} کی مفت جھلک سنیں`,
+          )}
           className="absolute bottom-3 end-3 flex size-12 items-center
             justify-center rounded-full bg-orange text-white
             shadow-[var(--shadow-soft)] transition hover:bg-orange-deep
@@ -62,7 +83,10 @@ export function StoryCard({ series }: { series: Series }) {
 
         <span className="absolute bottom-3 start-3 rounded-full bg-navy/80
           px-3 py-1 text-[11px] font-bold text-white">
-          {minutes(first.previewEndMs ?? first.durationMs)} free
+          {t(
+            `${minutes(first.previewEndMs ?? first.durationMs)} free`,
+            `${minutes(first.previewEndMs ?? first.durationMs).replace(' min', '')} منٹ مفت`,
+          )}
         </span>
       </div>
 
@@ -86,7 +110,7 @@ export function StoryCard({ series }: { series: Series }) {
         <p dir="ltr" className="mt-3 text-xs font-semibold text-orange-deep">
           <bdi lang={langAttr(series)}>{episodeCountLabel(series)}</bdi>
           {' · '}
-          <bdi>{totalMinutes(series)} min</bdi>
+          <bdi>{t(`${totalMinutes(series)} min`, `${totalMinutes(series)} منٹ`)}</bdi>
         </p>
       </div>
     </article>
