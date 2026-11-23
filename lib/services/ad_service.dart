@@ -11,21 +11,22 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 ///
 /// Ads only run on Android and iOS; on the web build they are skipped.
 abstract final class AdService {
-  /// AdMob banner ad unit IDs.
-  ///
-  /// These are Google's public TEST units: they always show a "Test Ad"
-  /// banner and never pay. Before release, replace them (and the app IDs in
-  /// android/app/src/main/AndroidManifest.xml and ios/Runner/Info.plist)
-  /// with the IDs from the Qissora app in the AdMob console.
+  /// The "Home banner" unit of the AdMob app "Qissora: Kids Islamic Stories"
+  /// (app ID ca-app-pub-4677971083766223~9201927854, set in
+  /// AndroidManifest.xml).
   static const String androidBannerUnitId =
-      'ca-app-pub-3940256099942544/9214589741';
+      'ca-app-pub-4677971083766223/2800044725';
+
+  /// Google's public test unit for iOS. Ads stay off on iOS (see
+  /// [supported]) until an iOS app is added in AdMob and its app ID and
+  /// banner unit replace this and the test ID in ios/Runner/Info.plist.
   static const String iosBannerUnitId =
       'ca-app-pub-3940256099942544/2435281174';
 
+  /// Android only for now: there is no AdMob app for iOS yet, and a test
+  /// unit must never reach a store build.
   static bool get supported =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
   static String get bannerUnitId => defaultTargetPlatform == TargetPlatform.iOS
       ? iosBannerUnitId

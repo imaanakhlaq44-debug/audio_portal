@@ -44,12 +44,11 @@
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
-        <!-- AdMob app ID. This is Google's public TEST app ID: replace it
-             with Qissora's own from the AdMob console before release, together
-             with the ad unit IDs in lib/services/ad_service.dart. -->
+        <!-- AdMob app ID for Qissora (AdMob app "Qissora: Kids Islamic Stories").
+             The banner unit ID is in lib/services/ad_service.dart. -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713"/>
+            android:value="ca-app-pub-4677971083766223~9201927854"/>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
