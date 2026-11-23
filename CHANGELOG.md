@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.4.0
+
+Qissora is now free: every episode of every series plays in full for
+everyone. The app is supported by ads, which a family can remove.
+
+### Changed
+
+- **Every story is free.** No more locked episodes or a first episode that
+  stops halfway. The lock icons, "Free preview" badges and Premium banner are
+  gone.
+- **Premium is now "Remove ads".** The same Google Play subscription now
+  hides the ads instead of unlocking stories. VIP and school codes make the
+  app ad-free for as long as they last.
+- **A new Home screen.** Tonight's story fills the top with a big Play
+  button, with "Pick up where you left off", value stickers and the Prophets
+  series below it.
+- **Urdu in Jameel Noori Nastaleeq** across the app, with the tab bar in
+  Urdu too.
+
+### Added
+
+- **Ads.** A family-safe banner above the tab bar: child-directed, G-rated
+  and non-personalised, with no Advertising ID. Never on the full-screen
+  player or in Bedtime mode.
+- **Bedtime mode** (the moon on Home): tonight's three short stories in a
+  row, a sleep timer, and playback that stops when the list ends.
+- **Donate** in the Parents area: opens a WhatsApp chat with the team, who
+  share the payment details there.
+- The Parents PIN screen shows the default code (1234) until a parent
+  changes it.
+
 ## 1.3.3
 
 A fix for paying families on slow connections.

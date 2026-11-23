@@ -5,15 +5,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qissora/models/series.dart';
 import 'package:qissora/models/story_category.dart';
 import 'package:qissora/models/story_data.dart';
+import 'package:qissora/screens/bedtime_screen.dart';
 import 'package:qissora/screens/home_screen.dart';
 import 'package:qissora/screens/series_screen.dart';
 import 'package:qissora/services/storage_service.dart';
+import 'package:qissora/theme/story_window.dart';
 import 'package:qissora/widgets/child_avatar.dart';
-import 'package:qissora/widgets/language_toggle.dart';
-import 'package:qissora/widgets/story_tile.dart';
 
 import 'fake_player.dart';
 import 'test_helpers.dart';
+
+/// Semantics merges a card's own label with the text inside it, so match
+/// the start of the label rather than all of it.
+Pattern startsWith(String label) => RegExp('^${RegExp.escape(label)}');
 
 void main() {
   late Directory dir;
@@ -38,6 +42,9 @@ void main() {
     await tester.pump();
   }
 
+  Series featured([StoryLanguage language = StoryLanguage.english]) =>
+      StoryData.featuredOn(DateTime.now(), language: language);
+
   group('top bar', () {
     testWidgets('names the child, without greeting them', (tester) async {
       await writeToStorage(tester, () => StorageService.setChildName('Zayd'));
@@ -53,54 +60,67 @@ void main() {
       expect(find.byType(ChildAvatar), findsOneWidget);
     });
 
-    testWidgets('language switches from here, above the featured card', (
+    testWidgets('language switches from here, above tonight\'s story', (
       tester,
     ) async {
       await open(tester);
 
-      final toggle = find.byType(LanguageToggle);
-      expect(toggle, findsOneWidget);
+      expect(find.text('EN'), findsOneWidget);
+      expect(find.text('اردو'), findsOneWidget);
       expect(
-        tester.getCenter(toggle).dy,
-        lessThan(tester.getCenter(find.text('FEATURED SERIES')).dy),
-      );
-    });
-  });
-
-  group('featured series', () {
-    testWidgets('features a series from the catalogue', (tester) async {
-      await open(tester);
-
-      expect(find.text('FEATURED SERIES'), findsOneWidget);
-      expect(
-        find.text(
-          StoryData.featuredOn(
-            DateTime.now(),
-            language: StoryLanguage.english,
-          ).title,
-        ),
-        findsWidgets,
+        tester.getCenter(find.text('EN')).dy,
+        lessThan(tester.getCenter(find.text('TONIGHT’S STORY')).dy),
       );
     });
 
-    testWidgets('opens the series playlist when tapped', (tester) async {
+    testWidgets('the moon opens Bedtime mode', (tester) async {
       await open(tester);
 
-      await tester.tap(find.text('FEATURED SERIES'));
+      await tester.tap(find.bySemanticsLabel('Bedtime mode'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(SeriesScreen), findsOneWidget);
+      expect(find.byType(BedtimeScreen), findsOneWidget);
     });
   });
 
-  group('continue listening', () {
+  group('tonight\'s story', () {
+    testWidgets('shows an episode of a series from the catalogue', (
+      tester,
+    ) async {
+      await open(tester);
+      final series = featured();
+      final track = resumeTrackOf(series);
+
+      expect(find.text('TONIGHT’S STORY'), findsOneWidget);
+      expect(find.text(episodeName(track.title)), findsOneWidget);
+      expect(find.textContaining(series.title), findsWidgets);
+    });
+
+    testWidgets('Play starts that episode', (tester) async {
+      await open(tester);
+      final track = resumeTrackOf(featured());
+
+      await tester.tap(find.text('Play'));
+      await tester.pump();
+
+      expect(
+        player.calls.single,
+        contains(track.id),
+        reason: 'the tap must reach the player from the widget tree',
+      );
+    });
+  });
+
+  group('pick up where you left off', () {
+    const title = 'Pick up where you left off';
+
     testWidgets('is hidden until there is something to resume', (tester) async {
       await open(tester);
 
-      expect(find.text('Continue Listening'), findsNothing);
+      expect(find.text(title), findsNothing);
     });
 
-    testWidgets('lists a part-played story with where to resume from', (
+    testWidgets('lists a part-played story with the minutes left', (
       tester,
     ) async {
       final story = StoryData.allStories.first;
@@ -114,10 +134,10 @@ void main() {
       );
       await open(tester);
 
-      expect(find.text('Continue Listening'), findsOneWidget);
-      // StoryProgressLabel.fmt zero-pads: 01:05, not 1:05.
-      expect(find.textContaining('Resume from 01:05'), findsOneWidget);
-      expect(find.textContaining('left'), findsWidgets);
+      expect(find.text(title), findsOneWidget);
+      // 2:55 left rounds up to 3 minutes.
+      expect(find.textContaining('3 min left'), findsOneWidget);
+      expect(find.bySemanticsLabel(startsWith('Continue ${story.title}')), findsOneWidget);
     });
 
     testWidgets('ignores a story barely started', (tester) async {
@@ -133,7 +153,7 @@ void main() {
       );
       await open(tester);
 
-      expect(find.text('Continue Listening'), findsNothing);
+      expect(find.text(title), findsNothing);
     });
 
     testWidgets('drops a story once it is finished', (tester) async {
@@ -148,7 +168,7 @@ void main() {
       });
       await open(tester);
 
-      expect(find.text('Continue Listening'), findsNothing);
+      expect(find.text(title), findsNothing);
     });
   });
 
@@ -162,11 +182,11 @@ void main() {
       );
       await open(tester);
 
-      final urdu = StoryData.featuredOn(
-        DateTime.now(),
-        language: StoryLanguage.urdu,
+      expect(
+        find.textContaining(featured(StoryLanguage.urdu).title),
+        findsWidgets,
       );
-      expect(find.text(urdu.title), findsWidgets);
+      expect(find.text('انبیاء کرام کے قصے'), findsOneWidget);
       for (final series in StoryData.seriesInLanguage(StoryLanguage.english)) {
         expect(find.text(series.title), findsNothing, reason: series.title);
       }
@@ -174,40 +194,36 @@ void main() {
   });
 
   group('sections', () {
-    testWidgets('shows a row only for categories that have series', (
-      tester,
-    ) async {
+    testWidgets('values as stickers, Prophets as arch cards', (tester) async {
       await open(tester);
-
-      for (final category in StoryCategory.values) {
-        expect(
-          find.text(category.label),
-          StoryData.seriesIn(category).isEmpty ? findsNothing : findsOneWidget,
-          reason: category.label,
-        );
-      }
-    });
-  });
-
-  group('playback', () {
-    testWidgets('starts a fresh featured series at its trailer', (
-      tester,
-    ) async {
-      await open(tester);
-
-      await tester.tap(find.byType(PlayCircleButton).first);
-      await tester.pump();
-
-      expect(
-        player.calls.single,
-        contains(
-          StoryData.featuredOn(
-            DateTime.now(),
-            language: StoryLanguage.english,
-          ).tracks.first.id,
-        ),
-        reason: 'the tap must reach the player from the widget tree',
+      final values = StoryData.seriesIn(
+        StoryCategory.moral,
+        language: StoryLanguage.english,
       );
+      final prophets = StoryData.seriesIn(
+        StoryCategory.prophets,
+        language: StoryLanguage.english,
+      );
+
+      expect(find.text('Stories about…'), findsOneWidget);
+      expect(find.text('Stories of the Prophets'), findsOneWidget);
+      expect(find.text('${prophets.length} series'), findsOneWidget);
+      // The first sticker and card are on screen without scrolling sideways.
+      expect(find.bySemanticsLabel(startsWith(prophets.first.title)), findsOneWidget);
+      expect(values, isNotEmpty);
+    });
+
+    testWidgets('a Prophets card opens that series', (tester) async {
+      await open(tester);
+      final first = StoryData.seriesIn(
+        StoryCategory.prophets,
+        language: StoryLanguage.english,
+      ).first;
+
+      await tester.tap(find.bySemanticsLabel(startsWith(first.title)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SeriesScreen), findsOneWidget);
     });
   });
 }

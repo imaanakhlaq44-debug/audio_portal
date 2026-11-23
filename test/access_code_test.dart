@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qissora/models/story_data.dart';
 import 'package:qissora/screens/parents_dashboard_screen.dart';
 import 'package:qissora/services/access_code_api.dart';
 import 'package:qissora/services/premium_service.dart';
@@ -33,22 +32,17 @@ void main() {
         ..clock = (() => now)
         ..codeSignInForTesting = (() async => token);
 
-  final locked = StoryData.allSeries.first.episodes[1];
-
   group('a VIP code', () {
-    test('opens every episode for a year', () async {
+    test('removes the ads for a year', () async {
       final premium = family();
-      expect(premium.isLocked(locked), isTrue);
+      expect(premium.adFree, isFalse);
 
       expect(await premium.redeemCode('qv-abcd-2345'), CodeOutcome.unlocked);
       expect(premium.isPremium, isTrue);
       expect(premium.isSubscribed, isFalse);
       expect(premium.codeKind, CodeKind.vip);
       expect(premium.codeUntil, now.add(const Duration(days: 365)));
-      for (final story in StoryData.allStories) {
-        expect(premium.isLocked(story), isFalse, reason: story.id);
-        expect(premium.previewEnd(story), isNull, reason: story.id);
-      }
+      expect(premium.adFree, isTrue);
     });
 
     test('survives a restart, and ends on its day even offline', () async {
@@ -62,10 +56,10 @@ void main() {
 
       now = now.add(const Duration(days: 365));
       expect(reopened.hasCode, isFalse);
-      expect(reopened.isLocked(locked), isTrue);
+      expect(reopened.adFree, isFalse, reason: 'ads come back');
     });
 
-    test('says why a code did not work, and leaves the app locked', () async {
+    test('says why a code did not work, and leaves the ads on', () async {
       expect(await family().redeemCode('QV-ZZZZ-ZZZZ'), CodeOutcome.invalid);
 
       await family('token-amina').redeemCode('QV-ABCD-2345');
@@ -192,7 +186,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('a free family can enter a VIP code and is unlocked', (
+    testWidgets('a free family can enter a VIP code and goes ad-free', (
       tester,
     ) async {
       final premium = family();
@@ -200,25 +194,19 @@ void main() {
       await enterCode(tester, 'qv-abcd-2345');
 
       expect(premium.hasCode, isTrue);
-      expect(find.text('Qissora Premium'), findsOneWidget);
-      expect(
-        find.text('VIP: every episode is unlocked until Oct 1, 2027'),
-        findsOneWidget,
-      );
+      expect(find.text('Ad-free'), findsOneWidget);
+      expect(find.text('VIP: no ads until Oct 1, 2027'), findsOneWidget);
       expect(find.text('Have a code?'), findsNothing);
-      expect(find.text('Get Premium'), findsNothing);
+      expect(find.text('Remove ads'), findsNothing);
     });
 
-    testWidgets('a school trial keeps Get Premium in view', (tester) async {
+    testWidgets('a school code keeps Remove ads in view', (tester) async {
       final premium = family();
       await open(tester, premium);
       await enterCode(tester, 'QS-ABCD-2345');
 
-      expect(
-        find.text('School trial: every episode is unlocked until Oct 31, 2026'),
-        findsOneWidget,
-      );
-      expect(find.text('Get Premium'), findsOneWidget);
+      expect(find.text('School: no ads until Oct 31, 2026'), findsOneWidget);
+      expect(find.text('Remove ads'), findsOneWidget);
       expect(find.text('Have a code?'), findsOneWidget);
     });
 
@@ -247,7 +235,9 @@ void main() {
       expect(find.text('Have a code?'), findsOneWidget);
     });
 
-    testWidgets('a school trial nearly up points to Premium', (tester) async {
+    testWidgets('a school code nearly up says the ads come back', (
+      tester,
+    ) async {
       final premium = family();
       await tester.runAsync(() => premium.redeemCode('QS-ABCD-2345'));
       now = now.add(const Duration(days: 27));
@@ -255,8 +245,8 @@ void main() {
 
       expect(
         find.text(
-          'School trial ends in 3 days, on Oct 31, 2026. Get Premium to keep '
-          'listening.',
+          'School code ends in 3 days, on Oct 31, 2026. Ads come back after '
+          'that.',
         ),
         findsOneWidget,
       );

@@ -30,6 +30,7 @@ void main() {
     testWidgets('shows the child name a parent set', (tester) async {
       await writeToStorage(tester, () => StorageService.setChildName('Fatima'));
       await open(tester);
+      await scrollTo(tester, find.text("Child's Name"));
 
       expect(find.text("Child's Name"), findsOneWidget);
       expect(find.text('Fatima'), findsOneWidget);
@@ -49,6 +50,7 @@ void main() {
         await StorageService.markCompleted(story.id);
       });
       await open(tester);
+      await scrollTo(tester, find.text('Completed'));
 
       expect(find.text('1'), findsWidgets, reason: 'one completed listen');
       expect(

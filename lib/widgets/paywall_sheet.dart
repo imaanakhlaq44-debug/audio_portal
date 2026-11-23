@@ -5,14 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../models/story.dart';
-import '../models/story_data.dart';
 import '../services/premium_service.dart';
 import '../theme/app_theme.dart';
 import 'contact_card.dart';
 
 bool _paywallOpen = false;
 
-/// Shows the Premium paywall over whatever is on screen.
+/// Shows the "Remove ads" offer over whatever is on screen.
 ///
 /// [story] is what the listener was stopped at, which picks the headline:
 /// the end of a free preview, or a locked episode. Only one paywall is shown
@@ -147,22 +146,22 @@ class _GrownUpDialogState extends State<_GrownUpDialog> {
 Future<void> explainOutcome(BuildContext context, PremiumOutcome outcome) {
   final (title, message) = switch (outcome) {
     PremiumOutcome.unlocked => (
-      'Welcome to Premium!',
-      'Every episode of every series is now unlocked. Happy listening!',
+      'Ads removed!',
+      'Thank you for supporting Qissora. Every story now plays with no ads.',
     ),
     PremiumOutcome.pending => (
       'Payment pending',
-      'Google Play is still confirming your payment. Premium unlocks by '
-          'itself as soon as it goes through.',
+      'Google Play is still confirming your payment. The ads go away by '
+          'themselves as soon as it goes through.',
     ),
     PremiumOutcome.nothingToRestore => (
       'No subscription found',
-      'We could not find a Qissora Premium subscription on the Google Play '
-          'account on this phone.',
+      'We could not find a Qissora "Remove ads" subscription on the Google '
+          'Play account on this phone.',
     ),
     PremiumOutcome.signedIn => (
       'Signed in',
-      'You are signed in with Google. There is no Premium subscription on '
+      'You are signed in with Google. There is no "Remove ads" subscription on '
           "this phone's Google Play account yet.",
     ),
     PremiumOutcome.unavailable => (
@@ -173,7 +172,7 @@ Future<void> explainOutcome(BuildContext context, PremiumOutcome outcome) {
     PremiumOutcome.failed => (
       'Something went wrong',
       'The subscription did not go through. Please try again. If you were '
-          'charged, tap "Restore purchase" to unlock Premium.',
+          'charged, tap "Restore purchase" to remove the ads.',
     ),
     PremiumOutcome.cancelled => ('', ''),
   };
@@ -229,22 +228,10 @@ class PaywallSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final premium = context.read<PremiumService>();
-    final story = this.story;
-    final series = story == null ? null : StoryData.seriesOf(story);
-    final previewEnded = story != null && premium.isPreview(story);
-    final headline = previewEnded
-        ? 'Want to hear what happens next?'
-        : 'Unlock every story';
-    final subline = switch ((previewEnded, series)) {
-      (true, final s?) =>
-        'That was the free preview of ${s.title}. Premium plays the whole '
-            'story, and every other one.',
-      (false, final s?) =>
-        'This episode of ${s.title} is part of Qissora Premium.',
-      _ => 'Every episode of every series, in English and Urdu.',
-    };
-    final seriesCount = StoryData.allSeries.length;
-    final episodeCount = StoryData.allStories.length;
+    const headline = 'Listen with no ads';
+    const subline =
+        'Every story in Qissora is free. Remove the ads for a calmer '
+        'listen, and help us make more stories.';
 
     return Container(
       decoration: BoxDecoration(
@@ -293,7 +280,7 @@ class PaywallSheet extends StatelessWidget {
                       ),
                     ),
                     child: Icon(
-                      Icons.workspace_premium,
+                      Icons.block,
                       color: AppColors.light.secondaryFixed,
                       size: 40,
                     ),
@@ -309,7 +296,7 @@ class PaywallSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(100),
                     ),
                     child: Text(
-                      'QISSORA PREMIUM',
+                      'REMOVE ADS',
                       style: AppTheme.body(
                         size: 11,
                         weight: FontWeight.w700,
@@ -342,36 +329,31 @@ class PaywallSheet extends StatelessWidget {
               child: Column(
                 children: [
                   _Benefit(
-                    icon: Icons.library_music_outlined,
+                    icon: Icons.block,
                     tint: c.primaryFixed,
                     fg: c.primaryDeep,
-                    title:
-                        'All $seriesCount series, all $episodeCount '
-                        'episodes',
+                    title: 'No ads anywhere',
                     subtitle:
-                        'Stories of the Prophets and moral series, '
-                        'from start to finish.',
+                        'No banners on any screen, for every child on '
+                        'this phone.',
                   ),
                   _Benefit(
-                    icon: Icons.translate,
+                    icon: Icons.favorite_outline,
                     tint: c.secondaryFixed,
                     fg: c.secondaryDeep,
-                    title: 'English and Urdu',
-                    subtitle: 'Every story narrated in both languages.',
-                  ),
-                  _Benefit(
-                    icon: Icons.auto_awesome_outlined,
-                    tint: c.tertiaryFixed,
-                    fg: c.tertiary,
-                    title: 'New stories as they arrive',
-                    subtitle: 'Fresh series are added to Premium for you.',
+                    title: 'Support new stories',
+                    subtitle:
+                        'Your payment helps us record more series in '
+                        'English and Urdu.',
                   ),
                   _Benefit(
                     icon: Icons.verified_user_outlined,
                     tint: c.surfaceHigh,
                     fg: c.primaryDeep,
-                    title: 'Safe for children',
-                    subtitle: 'No ads, ever. Cancel anytime in Google Play.',
+                    title: 'Cancel anytime',
+                    subtitle:
+                        'Managed by Google Play. The stories stay free '
+                        'either way.',
                   ),
                 ],
               ),

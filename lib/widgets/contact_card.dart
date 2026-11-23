@@ -11,14 +11,17 @@ const String contactWhatsAppDisplay = '+92 333 5756028';
 final Uri contactWhatsAppUri = Uri.parse('https://wa.me/923335756028');
 
 /// Opens a WhatsApp chat with the team, or explains why it could not.
-Future<void> openWhatsApp(BuildContext context) async {
+/// [message], if given, is typed into the chat ready to send.
+Future<void> openWhatsApp(BuildContext context, {String? message}) async {
   final messenger = ScaffoldMessenger.of(context);
+  // encodeComponent writes spaces as %20; a query map would write "+",
+  // which WhatsApp can show literally in the typed message.
+  final uri = message == null
+      ? contactWhatsAppUri
+      : Uri.parse('$contactWhatsAppUri?text=${Uri.encodeComponent(message)}');
   var opened = false;
   try {
-    opened = await launchUrl(
-      contactWhatsAppUri,
-      mode: LaunchMode.externalApplication,
-    );
+    opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
   } catch (_) {
     opened = false;
   }

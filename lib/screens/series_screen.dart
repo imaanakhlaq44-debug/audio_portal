@@ -6,12 +6,10 @@ import '../models/series_meet.dart';
 import '../models/story.dart';
 import '../models/story_category.dart';
 import '../services/audio_player_service.dart';
-import '../services/premium_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/text_direction.dart';
 import '../widgets/mini_player.dart';
-import '../widgets/paywall_sheet.dart';
 import '../widgets/story_tile.dart';
 
 void openSeries(BuildContext context, Series series) {
@@ -63,10 +61,6 @@ class SeriesScreen extends StatelessWidget {
               const SizedBox(height: 24),
               if (series.welcome case final welcome?) ...[
                 _WelcomeCard(series: series, welcome: welcome),
-                const SizedBox(height: 20),
-              ],
-              if (!context.watch<PremiumService>().isPremium) ...[
-                const _PremiumBanner(),
                 const SizedBox(height: 20),
               ],
               _ListLabel(series.episodeCountLabel),
@@ -243,61 +237,6 @@ class _WelcomeCard extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Tells a free listener that episode 1 is a preview and the rest is Premium.
-class _PremiumBanner extends StatelessWidget {
-  const _PremiumBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Material(
-      color: c.secondaryFixed,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => showPaywall(context),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: c.surfaceLowest,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Icon(Icons.workspace_premium, color: c.secondaryDeep),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Episode 1 is a free preview',
-                      style: AppTheme.body(
-                        size: 14,
-                        weight: FontWeight.w700,
-                        color: c.onSurface,
-                      ),
-                    ),
-                    Text(
-                      'Unlock every episode with Premium',
-                      style: AppTheme.body(size: 13, color: c.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right, color: c.secondaryDeep),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

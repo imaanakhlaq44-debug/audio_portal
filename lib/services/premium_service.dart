@@ -7,7 +7,6 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 
-import '../models/series_meet.dart';
 import '../models/story.dart';
 import '../models/story_data.dart';
 import 'storage_service.dart';
@@ -70,11 +69,11 @@ class PremiumPlan {
   bool get isAnnual => basePlanId == PremiumService.annualPlanId;
 }
 
-/// Who may hear what, and the Google Play subscription behind it.
+/// Ads on or off, and the Google Play subscription behind it.
 ///
-/// Free listeners get the first episode of every series, up to about its
-/// halfway point; Premium opens everything. The access rules live here so the
-/// player, the tiles and the paywall all agree.
+/// Every story is free for everyone. The app shows ads; "Premium" is now the
+/// "Remove ads" upgrade, which hides them. The rules live here so the
+/// player, the tiles and the ad slots all agree.
 ///
 /// Premium is the `qissora` subscription in Google Play, bought after the
 /// parent signs in with Google. What Play reports is cached, so a subscriber
@@ -187,30 +186,18 @@ class PremiumService extends ChangeNotifier {
         episodes.first.id == story.id;
   }
 
-  /// Whether [story] cannot be played at all without Premium. A series
-  /// welcome is never locked: it is the thing that sells the series.
-  bool isLocked(Story story) =>
-      !isPremium && !isPreview(story) && !welcomeTrackIds.contains(story.id);
+  /// Qissora is free: every story plays in full for everyone. Premium now
+  /// only means "no ads" (see [adFree]). Kept as a method so the player,
+  /// tiles and Bedtime keep one place to ask.
+  bool isLocked(Story story) => false;
 
-  /// Where a free listener's preview of [story] stops, or null when there
-  /// is no limit (Premium, or a story that is locked outright).
-  ///
-  /// The cut falls at the end of the caption line that crosses the halfway
-  /// point, so the preview ends on a finished sentence rather than mid-word.
-  /// [duration] is the player's measured length, used when the story has no
-  /// captions to go by.
-  Duration? previewEnd(Story story, {Duration duration = Duration.zero}) {
-    if (isPremium || !isPreview(story)) return null;
-    final captions = story.captions;
-    if (captions.isEmpty) {
-      return duration > Duration.zero ? duration ~/ 2 : null;
-    }
-    final half = captions.last.end ~/ 2;
-    for (final line in captions) {
-      if (line.end >= half) return line.end;
-    }
-    return half;
-  }
+  /// No preview cut-off any more: every story plays to the end.
+  Duration? previewEnd(Story story, {Duration duration = Duration.zero}) =>
+      null;
+
+  /// Whether ads are hidden: a "Remove ads" purchase or a live VIP/school
+  /// code.
+  bool get adFree => isPremium;
 
   // ------------------------------------------------------------------
   // Google Play

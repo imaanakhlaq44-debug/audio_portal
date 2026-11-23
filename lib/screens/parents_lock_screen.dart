@@ -172,6 +172,26 @@ class _ParentsLockScreenState extends State<ParentsLockScreen> {
                           color: c.onSurfaceVariant,
                         ),
                       ),
+                      if (!locked && StorageService.isUsingDefaultPin()) ...[
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 8,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.primaryFixed,
+                            borderRadius: BorderRadius.circular(100),
+                          ),
+                          child: Text(
+                            'Default code: 1234',
+                            style: AppTheme.body(
+                              size: 13,
+                              color: c.primaryDeep,
+                            ).copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 32),
 
                       // ---- PIN dots (a spinner while the hash is derived) ----

@@ -15,6 +15,7 @@ import '../theme/app_theme.dart';
 import '../theme/text_direction.dart';
 import '../widgets/paywall_sheet.dart';
 import '../widgets/access_code_dialog.dart';
+import '../widgets/contact_card.dart';
 
 /// Google Play's page for managing this app's subscription.
 final Uri _manageSubscriptionUri = Uri.parse(
@@ -238,6 +239,8 @@ class _ParentsDashboardScreenState extends State<ParentsDashboardScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         const _AccountCard(),
+        const SizedBox(height: 14),
+        const _DonateCard(),
         const SizedBox(height: 20),
 
         // ---- What to try with your child today ----
@@ -474,7 +477,7 @@ class _AccountCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPremium ? 'Qissora Premium' : 'Free plan',
+                      isPremium ? 'Ad-free' : 'Free, with ads',
                       style: AppTheme.headline(size: 18, color: Colors.white),
                     ),
                     Text(
@@ -498,8 +501,8 @@ class _AccountCard extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.light.secondary,
                 ),
-                icon: const Icon(Icons.lock_open_rounded, size: 20),
-                label: const Text('Get Premium'),
+                icon: const Icon(Icons.block, size: 20),
+                label: const Text('Remove ads'),
               ),
             ),
           Wrap(
@@ -581,13 +584,91 @@ class _AccountCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'New phone? Sign in to get your Premium back.',
+              'New phone? Sign in to keep it ad-free.',
               style: AppTheme.body(
                 size: 12,
                 color: Colors.white.withValues(alpha: 0.7),
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Donations are arranged by hand: the button opens a WhatsApp chat with the
+/// team, who send the payment details there. No money moves in the app.
+class _DonateCard extends StatelessWidget {
+  const _DonateCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: c.surfaceLowest,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: c.primaryFixed,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.volunteer_activism, color: c.primaryDeep),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Donate to Qissora',
+                      style: AppTheme.headline(size: 18, color: c.headline),
+                    ),
+                    Text(
+                      'Help us keep every story free and record new ones.',
+                      style: AppTheme.body(size: 13, color: c.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => openWhatsApp(
+                context,
+                message:
+                    'Assalam o Alaikum! I would like to donate to Qissora. '
+                    'Please share the payment details.',
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1FA855),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              icon: const Icon(Icons.chat_rounded, size: 20),
+              label: const Text('Donate via WhatsApp'),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Opens WhatsApp ($contactWhatsAppDisplay). We will send the '
+            'payment details there.',
+            style: AppTheme.body(size: 12, color: c.outline),
+          ),
         ],
       ),
     );
@@ -609,18 +690,16 @@ String _planLine(
       _ => 'in $daysLeft days',
     };
     return switch (code) {
-      CodeKind.vip when daysLeft >= 30 =>
-        'VIP: every episode is unlocked until $date',
+      CodeKind.vip when daysLeft >= 30 => 'VIP: no ads until $date',
       CodeKind.vip => 'VIP ends $left, on $date. Ask us for a new code.',
-      CodeKind.school when daysLeft >= 7 =>
-        'School trial: every episode is unlocked until $date',
+      CodeKind.school when daysLeft >= 7 => 'School: no ads until $date',
       CodeKind.school =>
-        'School trial ends $left, on $date. Get Premium to keep listening.',
+        'School code ends $left, on $date. Ads come back after that.',
     };
   }
   return isPremium
-      ? 'Every episode is unlocked'
-      : 'Episode 1 of each series, as a preview';
+      ? 'Every story, no ads. Thank you!'
+      : 'Every story is free. Remove ads anytime.';
 }
 
 /// Removes the Google account from Qissora, after saying plainly that the
