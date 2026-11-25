@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/story.dart';
 import '../services/premium_service.dart';
@@ -10,6 +11,11 @@ import '../theme/app_theme.dart';
 import 'contact_card.dart';
 
 bool _paywallOpen = false;
+
+/// The terms and the app's privacy policy, which both stores (Apple in
+/// particular) want one tap away from any subscription offer.
+final Uri termsUri = Uri.parse('https://qissora.app/terms/');
+final Uri privacyUri = Uri.parse('https://qissora.app/app-privacy/');
 
 /// Shows the "Remove ads" offer over whatever is on screen.
 ///
@@ -49,8 +55,9 @@ class _OpenWhileMountedState extends State<_OpenWhileMounted> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Asks a simple multiplication before anything that signs in or spends
-/// money, so a child tapping around cannot reach the Google Play checkout.
+/// Asks a simple multiplication before anything that signs in, spends
+/// money or leaves the app, so a child tapping around cannot reach the
+/// store checkout or WhatsApp.
 Future<bool> confirmGrownUp(BuildContext context, {Random? random}) async {
   final rng = random ?? Random();
   final ok = await showDialog<bool>(
@@ -151,13 +158,14 @@ Future<void> explainOutcome(BuildContext context, PremiumOutcome outcome) {
     ),
     PremiumOutcome.pending => (
       'Payment pending',
-      'Google Play is still confirming your payment. The ads go away by '
-          'themselves as soon as it goes through.',
+      '${_capital(PremiumService.storeName)} is still confirming your '
+          'payment. The ads go away by themselves as soon as it goes through.',
     ),
     PremiumOutcome.nothingToRestore => (
       'No subscription found',
-      'We could not find a Qissora "Remove ads" subscription on the Google '
-          'Play account on this phone.',
+      'We could not find a Qissora "Remove ads" subscription on the '
+          '${PremiumService.isApple ? 'App Store' : 'Google Play'} account '
+          'on this phone.',
     ),
     PremiumOutcome.signedIn => (
       'Signed in',
@@ -165,9 +173,10 @@ Future<void> explainOutcome(BuildContext context, PremiumOutcome outcome) {
           "this phone's Google Play account yet.",
     ),
     PremiumOutcome.unavailable => (
-      'Google Play is not available',
+      '${_capital(PremiumService.storeName)} is not available',
       'Subscriptions could not be reached. Check the internet connection '
-          'and that this phone is signed in to Google Play, then try again.',
+          'and that this phone is signed in to ${PremiumService.storeName}, '
+          'then try again.',
     ),
     PremiumOutcome.failed => (
       'Something went wrong',
@@ -201,6 +210,8 @@ Future<void> explainOutcome(BuildContext context, PremiumOutcome outcome) {
     ),
   );
 }
+
+String _capital(String s) => s[0].toUpperCase() + s.substring(1);
 
 /// Parent-gated subscribe or restore, with the outcome explained.
 /// Returns true once Premium is unlocked.
@@ -352,8 +363,8 @@ class PaywallSheet extends StatelessWidget {
                     fg: c.primaryDeep,
                     title: 'Cancel anytime',
                     subtitle:
-                        'Managed by Google Play. The stories stay free '
-                        'either way.',
+                        'Managed by ${PremiumService.storeName}. The '
+                        'stories stay free either way.',
                   ),
                 ],
               ),
@@ -385,12 +396,48 @@ class PaywallSheet extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 0, 32, 20),
+              padding: const EdgeInsets.fromLTRB(32, 0, 32, 4),
               child: Text(
-                'For parents: signing in and subscribing need a grown-up. '
-                'Payment is handled securely by Google Play.',
+                PremiumService.isApple
+                    ? 'For parents: subscribing needs a grown-up. Payment is '
+                          'handled securely by the App Store.'
+                    : 'For parents: signing in and subscribing need a '
+                          'grown-up. Payment is handled securely by Google '
+                          'Play.',
                 textAlign: TextAlign.center,
                 style: AppTheme.body(size: 12, color: c.outline),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(32, 4, 32, 0),
+              child: Text(
+                '"Remove ads" renews by itself every month or every year, '
+                'at the price shown, until you cancel it in '
+                '${PremiumService.storeName}. Cancel at least 24 hours '
+                'before it renews to stop the next payment.',
+                textAlign: TextAlign.center,
+                style: AppTheme.body(size: 11, color: c.outline),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () =>
+                        launchUrl(termsUri, mode: LaunchMode.externalApplication),
+                    child: const Text('Terms of Use'),
+                  ),
+                  Text('•', style: TextStyle(color: c.outline)),
+                  TextButton(
+                    onPressed: () => launchUrl(
+                      privacyUri,
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: const Text('Privacy Policy'),
+                  ),
+                ],
               ),
             ),
           ],
@@ -472,7 +519,9 @@ class _CheckoutState extends State<_Checkout> {
                   )
                 : const Icon(Icons.lock_open_rounded),
             label: Text(
-              premium.isSignedIn ? 'Subscribe' : 'Continue with Google',
+              PremiumService.isApple || premium.isSignedIn
+                  ? 'Subscribe'
+                  : 'Continue with Google',
               style: AppTheme.body(
                 size: 16,
                 weight: FontWeight.w700,

@@ -17,16 +17,17 @@ abstract final class AdService {
   static const String androidBannerUnitId =
       'ca-app-pub-4677971083766223/2800044725';
 
-  /// Google's public test unit for iOS. Ads stay off on iOS (see
-  /// [supported]) until an iOS app is added in AdMob and its app ID and
-  /// banner unit replace this and the test ID in ios/Runner/Info.plist.
+  /// The "Home banner" unit of the iOS AdMob app "Qissora: Kids Islamic
+  /// Stories" (app ID ca-app-pub-4677971083766223~9624844508, set in
+  /// ios/Runner/Info.plist).
   static const String iosBannerUnitId =
-      'ca-app-pub-3940256099942544/2435281174';
+      'ca-app-pub-4677971083766223/5589909926';
 
-  /// Android only for now: there is no AdMob app for iOS yet, and a test
-  /// unit must never reach a store build.
+  /// Android and iOS; never on the web build.
   static bool get supported =>
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   static String get bannerUnitId => defaultTargetPlatform == TargetPlatform.iOS
       ? iosBannerUnitId

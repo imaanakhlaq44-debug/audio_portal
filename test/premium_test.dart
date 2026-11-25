@@ -161,6 +161,26 @@ void main() {
       expect(find.textContaining('Every story in Qissora is free'), findsOne);
     });
 
+    testWidgets('links the terms and privacy policy, and explains renewal', (
+      tester,
+    ) async {
+      await openPaywall(tester);
+      expect(find.text('Terms of Use'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.textContaining('renews by itself'), findsOneWidget);
+      expect(find.textContaining('Google Play'), findsWidgets);
+    });
+
+    testWidgets('names the App Store on iOS, with no Google sign-in', (
+      tester,
+    ) async {
+      PremiumService.appleForTesting = true;
+      addTearDown(() => PremiumService.appleForTesting = null);
+      await openPaywall(tester);
+      expect(find.textContaining('the App Store'), findsWidgets);
+      expect(find.textContaining('Google'), findsNothing);
+    });
+
     testWidgets('offers the Play prices, yearly first, with its saving', (
       tester,
     ) async {
@@ -254,5 +274,22 @@ void main() {
 
     expect(find.text('Donate to Qissora'), findsOneWidget);
     expect(find.text('Donate via WhatsApp'), findsOneWidget);
+  });
+
+  testWidgets('the Parents area offers no Donate button on iOS', (
+    tester,
+  ) async {
+    PremiumService.appleForTesting = true;
+    addTearDown(() => PremiumService.appleForTesting = null);
+    await tester.pumpWidget(
+      hostScreen(
+        const ParentsDashboardScreen(),
+        premium: PremiumService.forTesting(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Donate to Qissora'), findsNothing);
+    expect(find.text('Donate via WhatsApp'), findsNothing);
   });
 }

@@ -56,9 +56,14 @@ export default function TermsPage() {
 
         <h2>Subscriptions</h2>
         <p>
-          Qissora Premium is sold through Google Play. Payment, renewal,
-          cancellation and refunds follow Google Play&rsquo;s terms. You can
-          cancel a subscription at any time in Google Play.
+          Every story in Qissora is free, with ads. &ldquo;Remove ads&rdquo; is
+          an optional monthly or yearly subscription, sold through Google Play
+          on Android and through the App Store on iPhone and iPad. It renews
+          by itself at the price shown until you cancel it; cancel at least 24
+          hours before it renews to stop the next payment. Payment, renewal,
+          cancellation and refunds follow the terms of the store you bought it
+          from, and you can cancel at any time in that store&rsquo;s
+          subscription settings.
         </p>
 
         <h2>No warranty</h2>

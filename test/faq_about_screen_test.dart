@@ -41,4 +41,21 @@ void main() {
       expect(find.text(title), findsOneWidget, reason: title);
     }
   });
+
+  testWidgets('Contact Us asks a grown-up before leaving for WhatsApp', (
+    t,
+  ) async {
+    await t.pumpWidget(hostScreen(const FaqScreen(), inScaffold: true));
+    final button = find.text('Contact Us on WhatsApp');
+    await t.scrollUntilVisible(button, 300);
+    await t.tap(button);
+    await t.pumpAndSettle();
+
+    expect(find.text('Ask a grown-up'), findsOneWidget);
+
+    // Backing out stays in the app, with no WhatsApp launched.
+    await t.tap(find.text('Cancel'));
+    await t.pumpAndSettle();
+    expect(find.text('Ask a grown-up'), findsNothing);
+  });
 }

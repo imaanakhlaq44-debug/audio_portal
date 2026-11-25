@@ -2,9 +2,19 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- AdMob TEST app ID: replace with Qissora's own before release. -->
+	<!-- AdMob app "Qissora: Kids Islamic Stories" (iOS). -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>ca-app-pub-4677971083766223~9624844508</string>
+	<!-- Google's own SKAdNetwork ID, as the Mobile Ads SDK guide asks. The ads
+	     are child-directed and non-personalised, so the app never shows the
+	     App Tracking Transparency prompt. -->
+	<key>SKAdNetworkItems</key>
+	<array>
+		<dict>
+			<key>SKAdNetworkIdentifier</key>
+			<string>cstr6suwn9.skadnetwork</string>
+		</dict>
+	</array>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -47,6 +57,10 @@
 	     app is backgrounded, and drive the lock-screen / control-centre media
 	     controls (audio_service + just_audio). Without this iOS silences
 	     playback as soon as the app leaves the foreground. -->
+	<!-- image_picker: a parent can put the child's own photo on the home
+	     screen. The picture is copied into the app and never uploaded. -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Qissora uses a photo you choose as your child's picture on the home screen. The photo stays on this device.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>

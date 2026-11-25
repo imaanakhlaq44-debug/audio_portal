@@ -97,6 +97,29 @@ class PremiumService extends ChangeNotifier {
   static const String monthlyPlanId = 'monthly';
   static const String annualPlanId = 'annual';
 
+  /// The two auto-renewable subscriptions in App Store Connect, in one
+  /// subscription group. The App Store has no base plans, so each period is
+  /// a product of its own.
+  static const String appleMonthlyId = 'qissora_monthly';
+  static const String appleAnnualId = 'qissora_annual';
+
+  /// Forces the Apple path on or off, for tests.
+  @visibleForTesting
+  static bool? appleForTesting;
+
+  /// Whether this is an iPhone or iPad, where Premium is bought through the
+  /// App Store with no Google account, and codes are not offered.
+  static bool get isApple =>
+      appleForTesting ??
+      (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
+
+  /// The store that takes the payment, as parents know it.
+  static String get storeName => isApple ? 'the App Store' : 'Google Play';
+
+  /// Whether [id] is one of Qissora's "Remove ads" subscriptions.
+  static bool _isOurs(String id) =>
+      id == productId || id == appleMonthlyId || id == appleAnnualId;
+
   /// The OAuth web client of the Firebase project (qissora-22c32). Android
   /// sign-in needs it; it is an identifier, not a secret.
   static const String _serverClientId =
@@ -239,6 +262,7 @@ class PremiumService extends ChangeNotifier {
   }
 
   Future<void> _loadPlans() async {
+    if (isApple) return _loadApplePlans();
     final response = await InAppPurchase.instance.queryProductDetails({
       productId,
     });
@@ -265,6 +289,28 @@ class PremiumService extends ChangeNotifier {
         ),
       );
     }
+    _keepPlans(plans);
+  }
+
+  /// The App Store's two products, priced by Apple for this listener.
+  Future<void> _loadApplePlans() async {
+    final response = await InAppPurchase.instance.queryProductDetails({
+      appleMonthlyId,
+      appleAnnualId,
+    });
+    _keepPlans([
+      for (final d in response.productDetails)
+        PremiumPlan(
+          basePlanId: d.id == appleAnnualId ? annualPlanId : monthlyPlanId,
+          price: d.price,
+          rawPrice: d.rawPrice,
+          currencyCode: d.currencyCode,
+          details: d,
+        ),
+    ]);
+  }
+
+  void _keepPlans(List<PremiumPlan> plans) {
     plans.sort((a, b) => a.isAnnual == b.isAnnual ? 0 : (a.isAnnual ? 1 : -1));
     _plans = plans;
     notifyListeners();
@@ -300,13 +346,13 @@ class PremiumService extends ChangeNotifier {
     if (restoreAnswer != null &&
         !restoreAnswer.isCompleted &&
         purchases.every((p) => p.status == PurchaseStatus.restored)) {
-      if (purchases.any((p) => p.productID == productId)) {
+      if (purchases.any((p) => _isOurs(p.productID))) {
         _sawActiveSubscription = true;
       }
       restoreAnswer.complete();
     }
     for (final p in purchases) {
-      if (p.productID != productId) continue;
+      if (!_isOurs(p.productID)) continue;
       switch (p.status) {
         case PurchaseStatus.purchased:
         case PurchaseStatus.restored:
@@ -353,6 +399,9 @@ class PremiumService extends ChangeNotifier {
   /// in with. The redemption then belongs to that account, on any phone it
   /// signs in on.
   Future<CodeOutcome> redeemCode(String code) async {
+    // Codes need a Google account, and on iOS ads-free access must be bought
+    // through the App Store, so the Parents area does not offer them there.
+    if (isApple) return CodeOutcome.failed;
     final String? idToken;
     try {
       idToken = await _codeIdToken();
@@ -466,7 +515,8 @@ class PremiumService extends ChangeNotifier {
   /// Play for a subscription, so a family on a new phone gets Premium back
   /// in one step.
   Future<PremiumOutcome> signIn() async {
-    if (!_live) return PremiumOutcome.unavailable;
+    // No Google sign-in on iOS: the App Store account carries the purchase.
+    if (!_live || isApple) return PremiumOutcome.unavailable;
     final GoogleSignInAccount? account;
     try {
       account = await _signIn();
@@ -506,7 +556,7 @@ class PremiumService extends ChangeNotifier {
   /// backed out of the sign-in. The phone is cleared either way.
   Future<bool> deleteAccount() async {
     var forgotten = true;
-    if (isSignedIn || _code != null) {
+    if (!isApple && (isSignedIn || _code != null)) {
       try {
         final idToken = await _codeIdToken();
         if (idToken == null) {
@@ -519,7 +569,7 @@ class PremiumService extends ChangeNotifier {
         forgotten = false;
       }
     }
-    if (_live) {
+    if (_live && !isApple) {
       try {
         if (!_signInReady) {
           await GoogleSignIn.instance.initialize(
@@ -539,7 +589,8 @@ class PremiumService extends ChangeNotifier {
   // Buying
   // ------------------------------------------------------------------
 
-  /// Signs in with Google, then buys [plan] through Google Play.
+  /// Signs in with Google, then buys [plan] through Google Play. On iOS it
+  /// buys straight through the App Store, with no Google account.
   Future<PremiumOutcome> subscribe([PremiumPlan? plan]) async {
     if (!_live) return PremiumOutcome.unavailable;
     try {
@@ -551,6 +602,20 @@ class PremiumService extends ChangeNotifier {
     if (chosen == null) return PremiumOutcome.unavailable;
     if (_pendingPurchase != null && !_pendingPurchase!.isCompleted) {
       return _pendingPurchase!.future;
+    }
+
+    if (isApple) {
+      final completer = _pendingPurchase = Completer<PremiumOutcome>();
+      try {
+        final started = await InAppPurchase.instance.buyNonConsumable(
+          purchaseParam: PurchaseParam(productDetails: chosen.details),
+        );
+        if (!started) _finish(PremiumOutcome.failed);
+      } catch (e) {
+        if (kDebugMode) debugPrint('App Store purchase failed: $e');
+        _finish(PremiumOutcome.failed);
+      }
+      return completer.future;
     }
 
     final GoogleSignInAccount? account;

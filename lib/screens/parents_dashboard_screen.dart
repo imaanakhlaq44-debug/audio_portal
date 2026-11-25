@@ -17,11 +17,13 @@ import '../widgets/paywall_sheet.dart';
 import '../widgets/access_code_dialog.dart';
 import '../widgets/contact_card.dart';
 
-/// Google Play's page for managing this app's subscription.
-final Uri _manageSubscriptionUri = Uri.parse(
-  'https://play.google.com/store/account/subscriptions'
-  '?package=com.imaanakhlaq.qissora',
-);
+/// The store's page for managing this app's subscription.
+Uri get _manageSubscriptionUri => PremiumService.isApple
+    ? Uri.parse('https://apps.apple.com/account/subscriptions')
+    : Uri.parse(
+        'https://play.google.com/store/account/subscriptions'
+        '?package=com.imaanakhlaq.qissora',
+      );
 
 /// Simple parents dashboard shown after successful PIN entry:
 /// change PIN, edit child's name, and see app info.
@@ -240,8 +242,13 @@ class _ParentsDashboardScreenState extends State<ParentsDashboardScreen> {
       children: [
         const _AccountCard(),
         const SizedBox(height: 14),
-        const _DonateCard(),
-        const SizedBox(height: 20),
+        // Not on iOS: Apple only lets approved nonprofits ask for donations,
+        // and never through a payment arranged outside the App Store.
+        if (!PremiumService.isApple) ...[
+          const _DonateCard(),
+          const SizedBox(height: 20),
+        ] else
+          const SizedBox(height: 6),
 
         // ---- What to try with your child today ----
         const _ChallengeCard(),
@@ -439,9 +446,15 @@ class _AccountCard extends StatelessWidget {
     final canBuy = !isPremium || code == CodeKind.school;
     // A code can be entered by a family without one, by one on a school
     // trial, or by a VIP one whose year is nearly up.
+    // Not on iOS: codes need a Google account, and Apple wants ad-free
+    // access bought through the App Store.
     final offerCode =
+        !PremiumService.isApple &&
         !premium.isSubscribed &&
         (code != CodeKind.vip || (codeDaysLeft ?? 0) < 30);
+    // On iOS the App Store account carries the purchase, so there is no
+    // Google sign-in to offer.
+    final googleAccount = !PremiumService.isApple;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -528,7 +541,9 @@ class _AccountCard extends StatelessWidget {
               ),
             ],
           ),
-          if (premium.accountEmail case final email?) ...[
+          if (!googleAccount)
+            const SizedBox.shrink()
+          else if (premium.accountEmail case final email?) ...[
             const Divider(color: Colors.white24, height: 20),
             Row(
               children: [

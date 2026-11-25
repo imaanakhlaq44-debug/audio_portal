@@ -85,6 +85,31 @@ void main() {
     expect(premium.isSubscribed, isTrue);
   });
 
+  group('on iOS', () {
+    setUp(() => PremiumService.appleForTesting = true);
+    tearDown(() => PremiumService.appleForTesting = null);
+
+    test('an App Store subscription unlocks Premium', () async {
+      play.answer = [_restored(PremiumService.appleAnnualId)];
+      final premium = PremiumService.forTesting(play: true);
+
+      expect(await premium.restore(), PremiumOutcome.unlocked);
+      expect(premium.isSubscribed, isTrue);
+    });
+
+    test('codes are not redeemed, and no Google sign-in is asked', () async {
+      var askedToSignIn = false;
+      final premium = PremiumService.forTesting()
+        ..codeSignInForTesting = () async {
+          askedToSignIn = true;
+          return 'token';
+        };
+
+      expect(await premium.redeemCode('ANY-CODE'), CodeOutcome.failed);
+      expect(askedToSignIn, isFalse);
+    });
+  });
+
   test('a late answer still counts', () async {
     play.answer = null;
     final premium = PremiumService.forTesting(play: true);

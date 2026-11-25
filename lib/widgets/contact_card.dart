@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../theme/app_theme.dart';
+import 'paywall_sheet.dart' show confirmGrownUp;
 
 /// The team's WhatsApp number, as shown to people.
 const String contactWhatsAppDisplay = '+92 333 5756028';
@@ -37,6 +38,10 @@ Future<void> openWhatsApp(BuildContext context, {String? message}) async {
 }
 
 /// A brand-gradient card that invites parents to message the team.
+///
+/// It sits on the About and FAQs tabs, where a child can reach it, so the
+/// button asks the grown-up question before leaving the app for WhatsApp:
+/// both stores' family rules want a parental gate on every link out.
 class ContactCard extends StatelessWidget {
   final String title;
   final String message;
@@ -103,7 +108,10 @@ class ContactCard extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
-              onPressed: () => openWhatsApp(context),
+              onPressed: () async {
+                if (!await confirmGrownUp(context) || !context.mounted) return;
+                await openWhatsApp(context);
+              },
               style: ElevatedButton.styleFrom(
                 backgroundColor: c.secondary,
                 foregroundColor: Colors.white,
