@@ -1,6 +1,6 @@
 # Qissora on iOS: what is done, what is left
 
-Last updated: 25 November 2026.
+Last updated: 11 December 2026.
 
 ## How the app makes money (same on Android and iOS)
 
@@ -47,12 +47,21 @@ been built on a Mac or run on an iPhone yet**.
 
 ### Build (Codemagic, no Mac needed)
 
-9. Sign up on Codemagic (500 free macOS minutes a month), connect the GitHub
-   repo, add an App Store Connect API key.
-10. Add a `codemagic.yaml` for the iOS build and TestFlight upload.
+`codemagic.yaml` (workflow "iOS to TestFlight") and `ios/Podfile` (iOS 15)
+are in the repo. The workflow runs the tests, builds the `.ipa` and uploads
+it to TestFlight. It only runs when started by hand. The build number is
+Codemagic's own counter, so nothing needs bumping; the version name
+(e.g. 1.4.0) still comes from `pubspec.yaml`.
+
+9. Sign up on Codemagic (500 free macOS minutes a month) and connect the
+   GitHub repo `imaanakhlaq44-debug/audio_portal`.
+10. In Codemagic Team settings: add the App Store Connect API key named
+    exactly **"Qissora ASC key"**, generate an Apple Distribution
+    certificate, and fetch an App Store profile for
+    `com.imaanakhlaq.qissora`.
 11. First build may need small fixes (CocoaPods, signing): the project has
-    never been built on a Mac.
-12. Bump the build number (`version:` in `pubspec.yaml`) for every upload.
+    never been built on a Mac. `ios/Podfile.lock` should be committed after
+    the first successful build.
 
 ### Store listing
 
