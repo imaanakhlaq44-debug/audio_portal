@@ -31,12 +31,23 @@ been built on a Mac or run on an iPhone yet**.
 
 ### Accounts and websites (done by hand)
 
-1. **Apple Developer account** ($99 a year).
-2. **App Store Connect:** create the app record with bundle ID
-   `com.imaanakhlaq.qissora`.
-3. **Subscriptions in App Store Connect:** one subscription group with two
-   auto-renewable subscriptions, IDs exactly `qissora_monthly` and
-   `qissora_annual`.
+Done on 11 December 2026:
+
+- Apple Developer account (team DQRJ5897QW), Paid Apps agreement, bank and
+  tax forms: all active.
+- App ID `com.imaanakhlaq.qissora` registered.
+- App record "Qissora" created in App Store Connect (Apple ID 6846158890,
+  SKU `qissora`, primary language English U.S.). Its first version is
+  listed as 1.0; change it to match `pubspec.yaml` (1.4.0) before submitting.
+- Subscription group "Remove ads" (ID 22693328) with `qissora_monthly`
+  (1 month, US$0.99) and `qissora_annual` (1 year, US$9.99), all 175
+  countries, English display names. They go to review with the first app
+  version.
+- App Store Connect API key: reuse the existing team key "GitHub iOS build"
+  (Key ID PTUPJ7QRAL, Admin). Its `.p8` file is in `E:\Almas\keys`.
+
+Left:
+
 4. **Category: Education, not Kids.** Apple's Kids category does not allow
    third-party ads like AdMob. Age rating 4+.
 5. **App Privacy form** in App Store Connect (AdMob collects some data).
@@ -56,7 +67,9 @@ Codemagic's own counter, so nothing needs bumping; the version name
 9. Sign up on Codemagic (500 free macOS minutes a month) and connect the
    GitHub repo `imaanakhlaq44-debug/audio_portal`.
 10. In Codemagic Team settings: add the App Store Connect API key named
-    exactly **"Qissora ASC key"**, generate an Apple Distribution
+    exactly **"Qissora ASC key"** (Issuer ID
+    `d52e442c-6cbd-4022-8a3d-0578fc67d1b3`, Key ID `PTUPJ7QRAL`, the `.p8`
+    from `E:\Almas\keys`), generate an Apple Distribution
     certificate, and fetch an App Store profile for
     `com.imaanakhlaq.qissora`.
 11. First build may need small fixes (CocoaPods, signing): the project has
