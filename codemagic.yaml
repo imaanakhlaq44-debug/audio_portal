@@ -20,7 +20,9 @@ workflows:
     integrations:
       app_store_connect: Qissora ASC key
     environment:
-      flutter: stable
+      # Same Flutter as the local machine and the Android release. Bump both
+      # together: 3.50 changed font-loading timing and broke 19 widget tests.
+      flutter: 3.44.3
       xcode: latest
       cocoapods: default
       ios_signing:
