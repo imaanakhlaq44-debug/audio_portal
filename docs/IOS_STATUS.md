@@ -86,10 +86,20 @@ Steps 9 to 11 below are done.
 
 ### Store listing
 
-13. iPhone screenshots in App Store sizes (e.g. 1320x2868). The Play Store
-    set in `E:\Almas\Qissora\store\screenshots-2026-11` (1080x1920) cannot be
-    reused as is.
-14. Description, keywords, review notes.
+Done on 12 December 2026 (text kept in `E:\Almas\Qissora\store\appstore-listing.md`):
+name "Qissora: Islamic Stories", subtitle, Education + Books, version 1.4.0,
+promotional text, description, keywords, URLs, copyright, review notes.
+iPhone screenshots (1320x2868) are in
+`E:\Almas\Qissora\store\appstore-iphone-6.9`, not uploaded yet. The app is
+now iPhone-only (build 4 onwards), so no iPad screenshots are needed.
+Apple forbids "for kids" / "for children" in the listing of an app outside
+the Kids category: keep it out of text and screenshots.
+
+Left for the owner in App Store Connect: upload the screenshots, Content
+Rights (No third-party content), Age Rating questionnaire, App Privacy,
+App Review contact details, pick build 4, add both subscriptions to the
+version (each needs a review screenshot of the paywall), and consider
+removing China mainland from availability (it needs extra filings).
 
 ### Test
 
