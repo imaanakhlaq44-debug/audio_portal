@@ -213,7 +213,12 @@ export default async function StoryPage({
           <p className="text-base font-semibold text-navy">
             Listen to the whole series, start to finish, in the Qissora app.
           </p>
-          <AppCta className="btn-primary mt-4">Get it on Google Play</AppCta>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <AppCta className="btn-primary">Get it on Google Play</AppCta>
+            <AppCta store="appStore" className="btn-primary">
+              Download on the App Store
+            </AppCta>
+          </div>
         </div>
       </section>
 

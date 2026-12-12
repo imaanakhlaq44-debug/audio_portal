@@ -6,7 +6,7 @@ import { appStoreLinks } from '@/lib/site';
  *
  * A store whose listing is not live yet (see `appStoreLinks.published`)
  * renders as a plain "coming soon" label instead of a link that throws a
- * parent onto a store error page. Google Play is live; the App Store is not.
+ * parent onto a store error page. Both stores are live.
  */
 export function AppCta({
   store = 'googlePlay',

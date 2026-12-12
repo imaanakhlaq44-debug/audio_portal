@@ -5,15 +5,13 @@ export const siteUrl = 'https://qissora.app';
 export const appStoreLinks = {
   googlePlay:
     'https://play.google.com/store/apps/details?id=com.imaanakhlaq.qissora',
-  appStore: '#',
+  appStore: 'https://apps.apple.com/app/id6846158890',
 
   /**
-   * Which store listings are live. Google Play went live in November 2026;
-   * the App Store has no listing yet, so `AppCta` still shows "coming soon"
-   * for it. Flip `appStore` to true (and set its URL above) on the day the
-   * iOS app is published.
+   * Which store listings are live. Google Play went live in November 2026,
+   * the App Store on 13 December 2026.
    */
-  published: { googlePlay: true, appStore: false },
+  published: { googlePlay: true, appStore: true },
 };
 
 export const contact = {

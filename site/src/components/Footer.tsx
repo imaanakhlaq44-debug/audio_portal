@@ -36,9 +36,14 @@ export function Footer() {
               ur="ایمان اور اخلاق کی طرف سے بچوں کے لیے اسلامی آڈیو کہانیاں۔ ہر کہانی میں ایک خوبصورت سبق ہے — سنیں، سیکھیں اور اچھے اخلاق کے ساتھ بڑے ہوں۔"
             />
           </p>
-          <AppCta className="btn-secondary mt-6 text-sm">
-            <T en="Get it on Google Play" ur="گوگل پلے سے حاصل کریں" />
-          </AppCta>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <AppCta className="btn-secondary text-sm">
+              <T en="Get it on Google Play" ur="گوگل پلے سے حاصل کریں" />
+            </AppCta>
+            <AppCta store="appStore" className="btn-secondary text-sm">
+              <T en="Download on the App Store" ur="ایپ اسٹور سے ڈاؤن لوڈ کریں" />
+            </AppCta>
+          </div>
         </div>
 
         <nav aria-label="Footer">
