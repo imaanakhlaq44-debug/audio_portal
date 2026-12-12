@@ -53,7 +53,11 @@ Left:
 5. **App Privacy form** in App Store Connect (AdMob collects some data).
 6. **Small Business Program:** enrol so Apple takes 15% instead of 30%.
 7. **AdMob:** after the app is live on the App Store, use "Add shop" on the
-   iOS app to lift "Limited ad serving".
+   iOS app to lift "Limited ad serving". Tried 13 Dec 2026: AdMob's App
+   Store search did not find the app yet (by ID 6846158890, URL or name),
+   so nothing was saved. Google's index lags new apps by a few days; try
+   again. app-ads.txt is already fine: qissora.app/app-ads.txt is live and
+   the listing's seller URL is https://qissora.app/.
 8. **Deploy the website** so the updated Terms page is live.
 
 ### Build (Codemagic, no Mac needed)
