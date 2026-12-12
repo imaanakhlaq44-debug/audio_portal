@@ -109,6 +109,16 @@ own blocks adding the version ("already included in another submission").
 Submitted for review on 12 December 2026: version 1.4.0 (build 4), both
 subscriptions and the "Remove ads" group, together.
 
+Same day Apple answered "Guideline 2.1 - Information Needed" (status shown
+as Rejected, 2.1.0 App Completeness). Apple asked for a screen recording on a
+real iPhone and answers about purpose, setup, external services, regions,
+rights and In-App Purchase. Answers are in `store/app-review-reply-2.1.md`,
+also pasted into App Review Information > Notes. The recording (made by
+Usama on an iPhone, compressed copy in `store/review-video/`) was attached to
+the reply. To resubmit: on the version page click "Update Review" first; only
+then does "Resubmit to App Review" become active. Resubmitted the same day;
+all 4 items are Waiting for Review.
+
 ### Test
 
 15. Install from TestFlight on a real iPhone: playback in the background,
