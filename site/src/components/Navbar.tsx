@@ -3,16 +3,27 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 
 import { AppCta } from '@/components/AppCta';
 import { LanguageSwitch, T, useT } from '@/components/LanguageProvider';
 import { nav } from '@/lib/site';
 
+const noSubscribe = () => () => {};
+
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const t = useT();
+  // The top button sends Apple devices (iPadOS reports itself as a Mac) to
+  // the App Store and everyone else to Google Play. The static HTML starts
+  // on Google Play; the browser corrects it after it loads.
+  const apple = useSyncExternalStore(
+    noSubscribe,
+    () => /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent),
+    () => false,
+  );
+  const store = apple ? 'appStore' : 'googlePlay';
   // The home page opens on a night sky, so its bar is navy to match.
   const night = pathname === '/';
 
@@ -80,6 +91,7 @@ export function Navbar() {
         />
 
         <AppCta
+          store={store}
           className={`${night ? 'btn-gold' : 'btn-primary'} hidden
             px-5 py-2.5 text-sm lg:inline-flex`}
         >
@@ -153,11 +165,20 @@ export function Navbar() {
                 </li>
               ))}
             </ul>
-            <AppCta
-              className={`${night ? 'btn-gold' : 'btn-primary'} mt-3 w-full`}
-            >
-              <T en="Download App" ur="ایپ ڈاؤن لوڈ کریں" />
-            </AppCta>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <AppCta
+                store="googlePlay"
+                className={`${night ? 'btn-gold' : 'btn-primary'} w-full`}
+              >
+                <T en="Get it on Google Play" ur="گوگل پلے سے حاصل کریں" />
+              </AppCta>
+              <AppCta
+                store="appStore"
+                className={`${night ? 'btn-gold' : 'btn-primary'} w-full`}
+              >
+                <T en="Download on the App Store" ur="ایپ اسٹور سے ڈاؤن لوڈ کریں" />
+              </AppCta>
+            </div>
           </nav>
         </div>
       )}
