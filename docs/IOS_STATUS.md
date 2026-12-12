@@ -119,6 +119,10 @@ the reply. To resubmit: on the version page click "Update Review" first; only
 then does "Resubmit to App Review" become active. Resubmitted the same day;
 all 4 items are Waiting for Review.
 
+Approved on 12-13 December 2026 (version and both subscriptions). 1.4.0 is
+live on the App Store: https://apps.apple.com/app/id6846158890 (US and PK
+lookups both return it).
+
 ### Test
 
 15. Install from TestFlight on a real iPhone: playback in the background,
