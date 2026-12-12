@@ -1,6 +1,6 @@
 const points = [
   ['Safe content', 'Every story is written, narrated and checked by us.'],
-  ['No ads, no tracking', 'No advertising, no analytics, no data collected.'],
+  ['Child-safe ads only', 'One non-personalised banner, removable with a subscription. No analytics.'],
   ['Parents area', 'Behind a 4-digit PIN: listening stats and settings.'],
   ['Screen-time friendly', 'Listening, so nobody has to stare at a screen.'],
   ['Bedtime listening', 'A sleep timer fades the story out gently.'],

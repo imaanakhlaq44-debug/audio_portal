@@ -86,7 +86,7 @@ export function StatsStrip({
     { value: series, en: 'story series', ur: 'کہانیوں کے سلسلے' },
     { value: episodeCount, en: 'episodes', ur: 'اقساط' },
     { value: 2, en: 'languages, one tap', ur: 'زبانیں، ایک ٹیپ پر' },
-    { value: 0, en: 'ads or trackers', ur: 'اشتہار یا ٹریکر' },
+    { value: 0, en: 'personalised ads', ur: 'ذاتی نوعیت کے اشتہار' },
   ];
   return (
     <div className="section relative z-10 -mt-14 sm:-mt-20">
@@ -543,7 +543,7 @@ export function BedtimeBand({ showcase }: { showcase: Series }) {
 export function ParentsPromise({ missionFrom }: { missionFrom: Series }) {
   const challenge = missionFrom.episodes[0].challenge;
   const promises = [
-    { en: ['No ads, no analytics.', 'Not now, not ever.'], ur: ['کوئی اشتہار، کوئی تجزیہ نہیں۔', 'نہ اب، نہ کبھی۔'] },
+    { en: ['Only child-safe ads,', 'and a subscription removes them. No analytics.'], ur: ['صرف بچوں کے لیے محفوظ اشتہار،', 'جو سبسکرپشن سے ہٹ جاتے ہیں۔ کوئی تجزیہ نہیں۔'] },
     { en: ['No child accounts.', 'Kids just tap and listen.'], ur: ['بچوں کا کوئی اکاؤنٹ نہیں۔', 'بچے بس ٹیپ کریں اور سنیں۔'] },
     {
       en: ['A locked parents’ corner', 'in the app, with progress and favourites.'],

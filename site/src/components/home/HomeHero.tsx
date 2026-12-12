@@ -5,8 +5,8 @@ import { StoreBadges } from '@/components/StoreBadges';
 
 const trust = [
   {
-    label: 'No ads, ever',
-    labelUr: 'کوئی اشتہار نہیں',
+    label: 'Every story free',
+    labelUr: 'ہر کہانی مفت',
     icon: <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" />,
   },
   {
