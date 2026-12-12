@@ -10,7 +10,6 @@ import {
   ValuesGrid,
 } from '@/components/home/HomeSections';
 import {
-  allSeries,
   seriesById,
   seriesInCategory,
   seriesInLanguage,
@@ -24,8 +23,6 @@ const values = seriesInCategory('moral', 'english');
 const prophetsUrdu = seriesInCategory('prophets', 'urdu');
 const valuesUrdu = seriesInCategory('moral', 'urdu');
 
-const featured = seriesById('kindness_en') ?? allSeries[0];
-const featuredUrdu = seriesById('kindness_ur');
 const showcase = seriesById('nuh_en') ?? prophets[0];
 const missionFrom = seriesById('adam_en') ?? prophets[0];
 const showcaseUrdu = seriesById('nuh_ur') ?? showcase;
@@ -34,11 +31,7 @@ const missionFromUrdu = seriesById('adam_ur') ?? missionFrom;
 export default function HomePage() {
   return (
     <>
-      <HomeHero
-        featured={featured}
-        featuredUrdu={featuredUrdu}
-        seriesCount={english.length}
-      />
+      <HomeHero />
       <StatsStrip
         series={english.length}
         episodeCount={english.reduce((n, s) => n + s.episodes.length, 0)}

@@ -1,9 +1,7 @@
 import Image from 'next/image';
-import Link from 'next/link';
 
-import { PlayFreeButton } from '@/components/home/PlayFreeButton';
 import { T } from '@/components/LanguageProvider';
-import type { Series } from '@/data/types';
+import { StoreBadges } from '@/components/StoreBadges';
 
 const trust = [
   {
@@ -33,15 +31,7 @@ const trust = [
  * arch on the right, and nothing floats over either of them: one headline,
  * one line of copy, and one clear thing to do.
  */
-export function HomeHero({
-  featured,
-  featuredUrdu,
-  seriesCount,
-}: {
-  featured: Series;
-  featuredUrdu?: Series;
-  seriesCount: number;
-}) {
+export function HomeHero() {
   return (
     <section className="night-sky relative isolate overflow-hidden pb-28
       text-white sm:pb-36">
@@ -78,13 +68,7 @@ export function HomeHero({
 
           <div className="mt-10 flex flex-col justify-center gap-3
             sm:flex-row lg:justify-start">
-            <PlayFreeButton english={featured} urdu={featuredUrdu} />
-            <Link href="/stories" className="btn-ghost-night">
-              <T
-                en={`Browse ${seriesCount} series`}
-                ur={`تمام ${seriesCount} سلسلے دیکھیں`}
-              />
-            </Link>
+            <StoreBadges />
           </div>
 
           <ul className="mt-10 flex flex-wrap justify-center gap-x-7 gap-y-3
