@@ -22,7 +22,7 @@ class CategoryStoriesScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: c.background,
       appBar: AppBar(
-        title: Text(category.label),
+        title: Text(category.labelIn(StorageService.getLanguage())),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 16),

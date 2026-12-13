@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'series.dart';
+
 enum StoryCategory { prophets, moral }
 
 extension StoryCategoryX on StoryCategory {
@@ -9,6 +11,17 @@ extension StoryCategoryX on StoryCategory {
         return 'Prophets';
       case StoryCategory.moral:
         return 'Moral Stories';
+    }
+  }
+
+  /// The label in the language the child is listening in.
+  String labelIn(StoryLanguage language) {
+    if (language == StoryLanguage.english) return label;
+    switch (this) {
+      case StoryCategory.prophets:
+        return 'انبیاء کرام';
+      case StoryCategory.moral:
+        return 'اخلاقی کہانیاں';
     }
   }
 

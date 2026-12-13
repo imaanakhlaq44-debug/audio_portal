@@ -210,7 +210,9 @@ class _NowPlayingScreenState extends State<NowPlayingScreen> {
 
                             // ---- Track info ----
                             Text(
-                              story.category.label.toUpperCase(),
+                              story.category
+                                  .labelIn(StorageService.getLanguage())
+                                  .toUpperCase(),
                               style: AppTheme.body(
                                 size: 12,
                                 weight: FontWeight.w700,

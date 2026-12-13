@@ -97,14 +97,11 @@ class _StoryWindowHero extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // Mirrored in Urdu, so the characters face the way the text reads.
-          Transform.flip(
-            flipX: language.isUrdu,
-            child: Image.asset(
-              series.coverAsset,
-              fit: BoxFit.cover,
-              alignment: const Alignment(0, -0.3),
-            ),
+          // Never mirrored: the covers carry their title as lettering.
+          Image.asset(
+            series.coverAsset,
+            fit: BoxFit.cover,
+            alignment: const Alignment(0, -0.3),
           ),
           const DecoratedBox(
             decoration: BoxDecoration(
@@ -550,7 +547,7 @@ class _Sheet extends StatelessWidget {
             language: language,
           ),
           SizedBox(
-            height: 96,
+            height: 158,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -859,44 +856,72 @@ class _ValueSticker extends StatelessWidget {
     final ring = StoryWindow.valueRing[key] ?? (c.primary, c.primaryDeep);
     final name = _valueNames[key];
     final label = name == null ? series.title : language.pick(name.$1, name.$2);
+    // The deep end of the value's colour, darkened a touch so white text
+    // reads on every one of them.
+    final tone = Color.lerp(ring.$2, Colors.black, 0.12)!;
     return Semantics(
       button: true,
       label: label,
       child: GestureDetector(
         onTap: () => openSeries(context, series),
-        child: SizedBox(
-          width: 64,
+        child: Container(
+          width: 112,
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: tone,
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: [
+              BoxShadow(
+                color: StoryWindow.night.withValues(alpha: 0.24),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 64,
-                height: 64,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: SweepGradient(colors: [ring.$1, ring.$2, ring.$1]),
-                ),
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.background, width: 2.5),
-                    image: DecorationImage(
-                      image: AssetImage(series.coverAsset),
-                      fit: BoxFit.cover,
+              SizedBox(
+                height: 112,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(series.coverAsset, fit: BoxFit.cover),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 22,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [tone.withValues(alpha: 0), tone],
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 5),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: StoryType.label(
-                  language,
-                  size: 11.5,
-                  weight: FontWeight.w700,
-                  color: c.onSurface,
+              Expanded(
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: StoryType.label(
+                        language,
+                        size: 12.5,
+                        weight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],

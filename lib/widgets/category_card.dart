@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../models/story_category.dart';
+import '../services/storage_service.dart';
+import '../theme/story_window.dart';
 import '../theme/app_theme.dart';
 
 /// Colorful rounded category tile used in the Explore Categories grid.
@@ -29,9 +31,11 @@ class CategoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final colors = _colors(c);
+    final language = StorageService.getLanguage();
+    final name = category.labelIn(language);
     final label = count == null
-        ? category.label
-        : '${category.label}, $count series';
+        ? name
+        : '$name, ${language.pick('$count series', '$count سلسلے')}';
     return Semantics(
       button: true,
       label: label,
@@ -56,7 +60,7 @@ class CategoryCard extends StatelessWidget {
                   Icon(category.icon, size: 44, color: colors.fg),
                   const SizedBox(height: 10),
                   Text(
-                    category.label,
+                    name,
                     style: AppTheme.body(
                       size: 14,
                       weight: FontWeight.w700,

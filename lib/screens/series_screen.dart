@@ -8,6 +8,7 @@ import '../models/story_category.dart';
 import '../services/audio_player_service.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../theme/story_window.dart';
 import '../theme/text_direction.dart';
 import '../widgets/mini_player.dart';
 import '../widgets/story_tile.dart';
@@ -48,7 +49,7 @@ class SeriesScreen extends StatelessWidget {
     final c = context.colors;
     return Scaffold(
       backgroundColor: c.background,
-      appBar: AppBar(title: Text(series.category.label)),
+      appBar: AppBar(title: Text(series.category.labelIn(series.language))),
       bottomNavigationBar: const SafeArea(child: MiniPlayer()),
       body: SafeArea(
         bottom: false,
@@ -122,7 +123,7 @@ class _Header extends StatelessWidget {
         const SizedBox(height: 10),
         Text(
           '${series.language.label} • ${series.episodeCountLabel} • '
-          '$minutes min',
+          '$minutes ${series.language.pick('min', 'منٹ')}',
           style: AppTheme.body(
             size: 13,
             weight: FontWeight.w600,
@@ -142,7 +143,11 @@ class _Header extends StatelessWidget {
                   ? player.pause()
                   : openStory(context, resumeTrackOf(series)),
               icon: Icon(playingHere ? Icons.pause : Icons.play_arrow),
-              label: Text(playingHere ? 'Pause' : 'Play'),
+              label: Text(
+                playingHere
+                    ? series.language.pick('Pause', 'روکیں')
+                    : series.language.pick('Play', 'سنیں'),
+              ),
             );
           },
         ),

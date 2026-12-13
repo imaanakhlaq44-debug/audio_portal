@@ -1,4 +1,5 @@
 import '../audio_config.dart';
+import 'series.dart';
 import 'story_category.dart';
 
 /// A single timed caption/subtitle line synced to the audio playback.
@@ -58,5 +59,12 @@ class Story {
     final totalSeconds = captions.last.end.inSeconds;
     final minutes = (totalSeconds / 60).ceil();
     return '$minutes min';
+  }
+
+  /// [durationLabel] in the child's language: "9 min" or "9 منٹ".
+  String durationLabelIn(StoryLanguage language) {
+    final english = durationLabel;
+    if (language == StoryLanguage.english || english.isEmpty) return english;
+    return english.replaceAll(' min', ' منٹ');
   }
 }

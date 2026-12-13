@@ -5,6 +5,7 @@ import '../models/story.dart';
 import '../models/story_category.dart';
 import '../services/audio_player_service.dart';
 import '../services/premium_service.dart';
+import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../theme/text_direction.dart';
 import 'story_progress_bar.dart';
@@ -31,6 +32,7 @@ class StoryTile extends StatelessWidget {
     final c = context.colors;
     final premium = context.watch<PremiumService>();
     final locked = premium.isLocked(story);
+    final language = StorageService.getLanguage();
     return Consumer<AudioPlayerService>(
       builder: (context, player, _) {
         final isCurrent = player.currentStory?.id == story.id;
@@ -40,7 +42,7 @@ class StoryTile extends StatelessWidget {
         return Semantics(
           button: true,
           label:
-              '${story.title}, ${story.category.label}'
+              '${story.title}, ${story.category.labelIn(language)}'
               '${locked ? ', locked' : ''}',
           child: Material(
             color: Colors.transparent,
@@ -117,7 +119,8 @@ class StoryTile extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  '${story.category.label} • ${story.durationLabel}',
+                                  '${story.category.labelIn(language)} • '
+                                  '${story.durationLabelIn(language)}',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: AppTheme.body(
