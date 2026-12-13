@@ -1,13 +1,12 @@
+import { T } from '@/components/LanguageProvider';
 import { appStoreLinks } from '@/lib/site';
 
 /**
- * A "get the app" button that tells the truth before the app is listed.
+ * A "get the app" button that tells the truth before a store listing exists.
  *
- * Both store links pointed at listings that do not exist yet — the Play URL
- * answers 404 and the App Store one was "#" — across the navbar, the hero, the
- * footer, both players and two pages. Until `appStoreLinks.published` flips,
- * each of those renders as a plain "coming soon" label instead of a link that
- * throws a parent into a Google error page.
+ * A store whose listing is not live yet (see `appStoreLinks.published`)
+ * renders as a plain "coming soon" label instead of a link that throws a
+ * parent onto a store error page. Both stores are live.
  */
 export function AppCta({
   store = 'googlePlay',
@@ -18,21 +17,28 @@ export function AppCta({
   className?: string;
   children: React.ReactNode;
 }) {
-  if (!appStoreLinks.published) {
+  if (!appStoreLinks.published[store]) {
     return (
       <span
         className={`${className} cursor-default opacity-70 hover:translate-y-0`}
         aria-disabled="true"
       >
-        {store === 'appStore'
-          ? 'Coming soon on the App Store'
-          : 'Coming soon on Google Play'}
+        {store === 'appStore' ? (
+          <T en="Coming soon on the App Store" ur="جلد ایپ اسٹور پر" />
+        ) : (
+          <T en="Coming soon on Google Play" ur="جلد گوگل پلے پر" />
+        )}
       </span>
     );
   }
 
   return (
-    <a href={appStoreLinks[store]} className={className}>
+    <a
+      href={appStoreLinks[store]}
+      className={className}
+      target="_blank"
+      rel="noopener noreferrer"
+    >
       {children}
     </a>
   );

@@ -1,0 +1,56 @@
+# Codemagic build for Qissora on iOS (no Mac needed).
+#
+# Before the first run, set these up once in Codemagic (Team settings):
+#   1. Integrations > Developer Portal: add an App Store Connect API key and
+#      name it exactly "Qissora ASC key" (the name used below).
+#   2. Code signing identities > iOS certificates: generate (or upload) an
+#      "Apple Distribution" certificate.
+#   3. Code signing identities > iOS provisioning profiles: fetch an
+#      "App Store" profile for com.imaanakhlaq.qissora.
+#
+# The app record and the two subscriptions (qissora_monthly, qissora_annual)
+# must already exist in App Store Connect. Builds run only when started by
+# hand, so they don't use up the free macOS minutes.
+
+workflows:
+  ios-testflight:
+    name: iOS to TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Qissora ASC key
+    environment:
+      # Same Flutter as the local machine and the Android release. Bump both
+      # together: 3.50 changed font-loading timing and broke 19 widget tests.
+      flutter: 3.44.3
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.imaanakhlaq.qissora
+    scripts:
+      - name: Use the signing profiles in the Xcode project
+        script: xcode-project use-profiles
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Run tests
+        script: flutter test
+      - name: Install pods
+        script: |
+          cd ios
+          pod install --repo-update
+      - name: Build the .ipa
+        # Version name comes from pubspec.yaml. The build number is Codemagic's
+        # own counter, so it goes up on every build with no manual bump.
+        script: |
+          flutter build ipa --release \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - flutter_drive.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

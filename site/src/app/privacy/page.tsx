@@ -68,9 +68,11 @@ export default function PrivacyPage() {
         <h2>The app</h2>
         <p>
           In the Qissora app, listening progress, favourites and the parents
-          PIN are kept on the phone itself. Premium subscriptions run through
-          Google Play, and a parent&rsquo;s Google sign-in is used only to tie
-          the subscription to their account. The{' '}
+          PIN are kept on the phone itself. The app shows child-directed,
+          non-personalised banner ads from Google AdMob; the &ldquo;Remove
+          ads&rdquo; subscription runs through Google Play, and a
+          parent&rsquo;s Google sign-in is used only to tie it to their
+          account. The{' '}
           <Link href="/app-privacy">app privacy policy</Link> has the detail,
           including what the app sends over the internet and what it keeps on
           the phone.

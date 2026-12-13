@@ -6,6 +6,10 @@ import {
 } from 'next/font/google';
 
 import { Footer } from '@/components/Footer';
+import {
+  LanguageProvider,
+  PageLanguage,
+} from '@/components/LanguageProvider';
 import { MiniPlayer } from '@/components/player/MiniPlayer';
 import { PlayerProvider } from '@/components/player/PlayerProvider';
 import { Navbar } from '@/components/Navbar';
@@ -87,6 +91,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      dir="ltr"
+      // The language switch changes lang and dir after load.
+      suppressHydrationWarning
       className={`${bricolage.variable} ${jakarta.variable} ${urdu.variable}`}
     >
       <body className="min-h-screen bg-cream antialiased">
@@ -98,16 +105,20 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        <LanguageProvider>
         <PlayerProvider>
           <ReaderProvider>
             <Navbar />
-            <main id="main">{children}</main>
+            <main id="main">
+              <PageLanguage>{children}</PageLanguage>
+            </main>
             <Footer />
             <MiniPlayer />
             <StoryReader />
             <ReaderDock />
           </ReaderProvider>
         </PlayerProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

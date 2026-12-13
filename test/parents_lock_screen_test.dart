@@ -54,16 +54,21 @@ void main() {
   }
 
   group('the gate', () {
-    testWidgets('asks for a PIN and never reveals it', (tester) async {
+    testWidgets('asks for a PIN and shows the default code only while it is '
+        'still the default', (tester) async {
       await open(tester);
 
       expect(find.text('Parents Area'), findsOneWidget);
       expect(find.text('Enter your 4-digit PIN to continue'), findsOneWidget);
-      expect(
-        find.textContaining(StorageService.defaultPin),
-        findsNothing,
-        reason: 'the screen used to print "Default PIN is 1234" under the pad',
-      );
+      expect(find.text('Default code: 1234'), findsOneWidget);
+    });
+
+    testWidgets('a changed PIN is never shown', (tester) async {
+      await tester.runAsync(() => StorageService.setParentPin('4321'));
+      await open(tester);
+
+      expect(find.textContaining('Default code'), findsNothing);
+      expect(find.textContaining('4321'), findsNothing);
     });
 
     testWidgets('the right PIN opens the dashboard', (tester) async {

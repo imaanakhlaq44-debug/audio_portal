@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:qissora/models/story.dart';
 import 'package:qissora/models/story_data.dart';
-import 'package:qissora/screens/now_playing_screen.dart';
 import 'package:qissora/screens/parents_dashboard_screen.dart';
 import 'package:qissora/screens/series_screen.dart';
 import 'package:qissora/services/premium_service.dart';
@@ -25,36 +24,18 @@ void main() {
   final second = series.episodes[1];
 
   group('access rules', () {
-    test('a free account previews episode 1 and nothing else', () {
+    test('every story plays in full for a free family', () {
       final free = PremiumService.forTesting();
-      for (final s in StoryData.allSeries) {
-        expect(free.isPreview(s.episodes.first), isTrue, reason: s.id);
-        expect(free.isLocked(s.episodes.first), isFalse, reason: s.id);
-        for (final e in s.episodes.skip(1)) {
-          expect(free.isLocked(e), isTrue, reason: e.id);
-        }
+      for (final story in StoryData.allStories) {
+        expect(free.isLocked(story), isFalse, reason: story.id);
+        expect(free.previewEnd(story), isNull, reason: story.id);
       }
+      expect(free.adFree, isFalse, reason: 'a free family sees ads');
     });
 
-    test('the preview stops on a finished line, about halfway', () {
-      final free = PremiumService.forTesting();
-      for (final s in StoryData.allSeries) {
-        final ep = s.episodes.first;
-        final end = free.previewEnd(ep)!;
-        final total = ep.captions.last.end;
-        expect(end, greaterThanOrEqualTo(total ~/ 2), reason: ep.id);
-        expect(end, lessThan(total), reason: ep.id);
-        expect(
-          ep.captions.map((c) => c.end),
-          contains(end),
-          reason: '${ep.id} should stop at the end of a caption line',
-        );
-      }
-      expect(free.previewEnd(second), isNull, reason: 'locked, not previewed');
-    });
-
-    test('Premium unlocks everything, with no preview limit', () {
+    test('Remove ads only hides the ads; the stories were free already', () {
       final paid = PremiumService.forTesting()..isPremiumForTesting = true;
+      expect(paid.adFree, isTrue);
       for (final story in StoryData.allStories) {
         expect(paid.isLocked(story), isFalse, reason: story.id);
         expect(paid.previewEnd(story), isNull, reason: story.id);
@@ -78,7 +59,7 @@ void main() {
   });
 
   group('a free listener', () {
-    testWidgets('sees a lock on locked episodes and a preview badge on ep 1', (
+    testWidgets('sees no locks, preview badges or Premium banner', (
       tester,
     ) async {
       await tester.binding.setSurfaceSize(const Size(420, 3000));
@@ -91,16 +72,14 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('FREE PREVIEW'), findsOneWidget);
-      expect(find.text('Episode 1 is a free preview'), findsOneWidget);
-      expect(
-        find.bySemanticsLabel('Unlock with Premium'),
-        findsNWidgets(series.episodes.length - 1),
-      );
+      expect(find.text('FREE PREVIEW'), findsNothing);
+      expect(find.text('Episode 1 is a free preview'), findsNothing);
+      expect(find.bySemanticsLabel('Unlock with Premium'), findsNothing);
     });
 
-    testWidgets('tapping a locked episode asks for the paywall, not the '
-        'player', (tester) async {
+    testWidgets('tapping a later episode plays it, with no paywall', (
+      tester,
+    ) async {
       final player = FakePlayer();
       final requests = <Story>[];
       final sub = player.paywallRequests.listen(requests.add);
@@ -120,14 +99,13 @@ void main() {
       );
 
       await tester.tap(find.text('open'));
-      await tester.pumpAndSettle();
+      await tester.pump();
 
-      expect(requests.map((s) => s.id), [second.id]);
-      expect(player.calls, isEmpty);
-      expect(find.byType(NowPlayingScreen), findsNothing);
+      expect(requests, isEmpty);
+      expect(player.calls.first, startsWith('playStory(${second.id}'));
     });
 
-    testWidgets('can still start the free preview', (tester) async {
+    testWidgets('can start episode 1 too', (tester) async {
       final player = FakePlayer();
       await tester.pumpWidget(
         hostScreen(
@@ -174,19 +152,33 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('after a preview, asks if they want to hear what is next', (
+    testWidgets('offers to remove the ads, and says the stories stay free', (
       tester,
     ) async {
-      await openPaywall(tester, story: first);
-      expect(find.text('Want to hear what happens next?'), findsOneWidget);
-      expect(find.textContaining(series.title), findsOneWidget);
+      await openPaywall(tester);
+      expect(find.text('REMOVE ADS'), findsOneWidget);
+      expect(find.text('Listen with no ads'), findsOneWidget);
+      expect(find.textContaining('Every story in Qissora is free'), findsOne);
     });
 
-    testWidgets('on a locked episode, says it is part of Premium', (
+    testWidgets('links the terms and privacy policy, and explains renewal', (
       tester,
     ) async {
-      await openPaywall(tester, story: second);
-      expect(find.text('Unlock every story'), findsOneWidget);
+      await openPaywall(tester);
+      expect(find.text('Terms of Use'), findsOneWidget);
+      expect(find.text('Privacy Policy'), findsOneWidget);
+      expect(find.textContaining('renews by itself'), findsOneWidget);
+      expect(find.textContaining('Google Play'), findsWidgets);
+    });
+
+    testWidgets('names the App Store on iOS, with no Google sign-in', (
+      tester,
+    ) async {
+      PremiumService.appleForTesting = true;
+      addTearDown(() => PremiumService.appleForTesting = null);
+      await openPaywall(tester);
+      expect(find.textContaining('the App Store'), findsWidgets);
+      expect(find.textContaining('Google'), findsNothing);
     });
 
     testWidgets('offers the Play prices, yearly first, with its saving', (
@@ -263,11 +255,41 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Free plan'), findsOneWidget);
+    expect(find.text('Free, with ads'), findsOneWidget);
+    expect(find.text('Remove ads'), findsOneWidget);
     expect(find.text('Sign in with Google'), findsOneWidget);
-    expect(
-      find.text('New phone? Sign in to get your Premium back.'),
-      findsOneWidget,
+    expect(find.text('New phone? Sign in to keep it ad-free.'), findsOneWidget);
+  });
+
+  testWidgets('the Parents area has a Donate button that goes to WhatsApp', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      hostScreen(
+        const ParentsDashboardScreen(),
+        premium: PremiumService.forTesting(),
+      ),
     );
+    await tester.pump();
+
+    expect(find.text('Donate to Qissora'), findsOneWidget);
+    expect(find.text('Donate via WhatsApp'), findsOneWidget);
+  });
+
+  testWidgets('the Parents area offers no Donate button on iOS', (
+    tester,
+  ) async {
+    PremiumService.appleForTesting = true;
+    addTearDown(() => PremiumService.appleForTesting = null);
+    await tester.pumpWidget(
+      hostScreen(
+        const ParentsDashboardScreen(),
+        premium: PremiumService.forTesting(),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.text('Donate to Qissora'), findsNothing);
+    expect(find.text('Donate via WhatsApp'), findsNothing);
   });
 }

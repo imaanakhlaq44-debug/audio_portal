@@ -2,24 +2,30 @@
 
 import { useMemo, useState } from 'react';
 
+import { useLanguage, useT } from '@/components/LanguageProvider';
+
 import { StoryGrid } from '@/components/StoryGrid';
 import { categoryLabel, languageLabel } from '@/data/stories';
 import type { Category, Language, Series } from '@/data/types';
 
 const categories: (Category | 'all')[] = ['all', 'prophets', 'moral'];
 const languages: Language[] = ['english', 'urdu'];
+const categoryLabelUr: Record<Category, string> = {
+  prophets: 'انبیاء کے قصے',
+  moral: 'اخلاقی کہانیاں',
+};
 
 /** The Stories page: pick a language and a category, see what fits. */
 export function StoryBrowser({
   series,
-  initialLanguage = 'english',
   initialCategory = 'all',
 }: {
   series: Series[];
-  initialLanguage?: Language;
   initialCategory?: Category | 'all';
 }) {
-  const [language, setLanguage] = useState<Language>(initialLanguage);
+  // The same choice as the navbar switch, so the two never disagree.
+  const { language, setLanguage } = useLanguage();
+  const t = useT();
   const [category, setCategory] = useState<Category | 'all'>(initialCategory);
 
   const shown = useMemo(
@@ -37,7 +43,7 @@ export function StoryBrowser({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div
           role="group"
-          aria-label="Language"
+          aria-label={t('Language', 'زبان')}
           className="inline-flex rounded-full bg-white p-1
             shadow-[var(--shadow-soft)]"
         >
@@ -59,7 +65,7 @@ export function StoryBrowser({
           ))}
         </div>
 
-        <div role="group" aria-label="Category" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t('Category', 'زمرہ')} className="flex flex-wrap gap-2">
           {categories.map((c) => (
             <button
               key={c}
@@ -73,14 +79,16 @@ export function StoryBrowser({
                     : 'bg-white text-navy hover:bg-blush'
                 }`}
             >
-              {c === 'all' ? 'All stories' : categoryLabel[c]}
+              {c === 'all'
+                ? t('All stories', 'تمام کہانیاں')
+                : t(categoryLabel[c], categoryLabelUr[c])}
             </button>
           ))}
         </div>
       </div>
 
       <p className="mt-6 text-sm text-ink-soft" aria-live="polite">
-        {shown.length} series
+        {t(`${shown.length} series`, `${shown.length} سلسلے`)}
       </p>
 
       <div className="mt-4">

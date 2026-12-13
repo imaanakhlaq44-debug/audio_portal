@@ -2,7 +2,7 @@ name: qissora
 description: "Qissora - Kids Islamic audio stories by Imaan & Akhlaq"
 publish_to: 'none'
 
-version: 1.3.1+5
+version: 1.4.0+8
 
 environment:
   sdk: ^3.9.2
@@ -47,12 +47,16 @@ dependencies:
   # Letting a child put their own photo on the home screen. The picture is
   # copied into the app's own folder and never leaves the device.
   image_picker: ^1.1.2
+  google_mobile_ads: ^9.2.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
   flutter_lints: ^5.0.0
+
+  # Lets tests stand in a fake Google Play for in_app_purchase
+  in_app_purchase_platform_interface: ^1.4.1
 
 flutter:
   uses-material-design: true
@@ -72,3 +76,12 @@ flutter:
     # these up from the asset bundle, so typography works offline and in
     # release builds without fetching them.
     - assets/google_fonts/
+
+  # Urdu: Jameel Noori Nastaleeq, the patched copy from the seeraht app
+  # (tool/patch_noori.js there): Basic Latin is unmapped so English words and
+  # digits fall back to Plus Jakarta Sans, and the letters are drawn 1.22x
+  # larger. Used as a fallback family, so any Urdu text picks it up.
+  fonts:
+    - family: JameelNoori
+      fonts:
+        - asset: assets/fonts/JameelNooriNastaleeq.ttf

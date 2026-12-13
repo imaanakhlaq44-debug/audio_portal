@@ -6,7 +6,7 @@ export function PageHeader({
   title,
   lead,
 }: {
-  eyebrow?: string;
+  eyebrow?: ReactNode;
   title: ReactNode;
   lead?: ReactNode;
 }) {

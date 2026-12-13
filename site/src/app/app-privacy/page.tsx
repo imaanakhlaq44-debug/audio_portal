@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   title: 'App Privacy Policy',
   description:
     'The Qissora app privacy policy: nothing about your child leaves the ' +
-    'phone, and our server stores nothing about your family beyond a ' +
-    'redeemed VIP or school code.',
+    'phone, ads are child-directed and non-personalised, and our server ' +
+    'stores nothing about your family beyond a redeemed VIP or school code.',
   alternates: { canonical: '/app-privacy' },
 };
 
@@ -29,20 +29,26 @@ export default function AppPrivacyPage() {
           <strong>Publisher:</strong> Imaan and Akhlaq Talks (Private) Limited,
           Islamabad, Pakistan
           <br />
-          <strong>Effective date:</strong> 28 September 2026
+          <strong>Effective date:</strong> 24 November 2026
         </p>
 
         <h2>The short version</h2>
         <p>
-          Qissora has no ads, no analytics, no crash reporting and no
-          third-party tracking. The only thing our own server stores is which
-          VIP and school codes have been redeemed, and then only if a parent redeems one.
+          Every story in Qissora is free. The app is supported by a banner ad
+          from Google AdMob, set up for children: ads are child-directed,
+          rated G and never personalised, and the app does not use the
+          Android advertising ID. A parent can remove the ads with the
+          &ldquo;Remove ads&rdquo; subscription. Qissora has no analytics, no
+          crash reporting and no tracking of its own. The only thing our own
+          server stores is which VIP and school codes have been redeemed, and
+          then only if a parent redeems one.
         </p>
         <p>
-          The app uses the internet for four things: it streams the stories
-          from our own audio host, it lets a parent sign in with Google, it
-          sells the Premium subscription through Google Play, and it checks VIP
-          and school codes with our own server. Each is described below.
+          The app uses the internet for five things: it streams the stories
+          from our own audio host, it shows a banner ad from Google AdMob, it
+          lets a parent sign in with Google, it sells the &ldquo;Remove
+          ads&rdquo; subscription through Google Play, and it checks VIP and
+          school codes with our own server. Each is described below.
         </p>
         <p>
           Everything the app remembers about your family — the child&rsquo;s
@@ -58,13 +64,18 @@ export default function AppPrivacyPage() {
             bundled inside the app; they are fetched when played.
           </li>
           <li>
+            <strong>A request for a banner ad,</strong> to Google AdMob, unless
+            the family has removed the ads. See &ldquo;About the ads&rdquo;
+            below.
+          </li>
+          <li>
             <strong>A Google sign-in,</strong> to Google, if a parent chooses to
-            sign in. It is used to find a Premium subscription belonging to that
-            Google account.
+            sign in. It is used to find a &ldquo;Remove ads&rdquo; subscription
+            belonging to that Google account.
           </li>
           <li>
             <strong>A subscription purchase or restore,</strong> to Google Play,
-            to sell and check Qissora Premium.
+            to sell and check the &ldquo;Remove ads&rdquo; subscription.
           </li>
           <li>
             <strong>A VIP or school code and a Google sign-in token,</strong> to{' '}
@@ -85,10 +96,41 @@ export default function AppPrivacyPage() {
           and it plays offline afterwards.
         </p>
 
+        <h3>About the ads</h3>
+        <p>
+          A single banner sits above the tab bar. It never appears on the
+          full-screen player or in Bedtime mode, so it does not interrupt a
+          story. The ads come from Google AdMob, a Google Play
+          &ldquo;Families&rdquo;-certified ad network, and every ad request
+          the app makes is marked as directed at children. That tells Google
+          to show only ads rated G, never to personalise them or use them for
+          remarketing, and to limit what it collects to what is needed to
+          serve the ad, measure it and stop fraud.
+        </p>
+        <p>
+          The app removes the Android advertising ID permission, so it cannot
+          read or send that ID. To show an ad, the Google Mobile Ads SDK
+          sends Google the device&rsquo;s IP address (from which a rough,
+          country-level location can be inferred), basic device and app
+          information such as the model, operating system and language, an
+          app-scoped identifier, and whether an ad was shown or tapped. The
+          app sends nothing about the child with it. What Google does with
+          this is covered by{' '}
+          <a href="https://policies.google.com/technologies/partner-sites">
+            how Google uses information from apps that use its services
+          </a>
+          .
+        </p>
+        <p>
+          The &ldquo;Remove ads&rdquo; subscription, or a VIP or school code,
+          turns the ads off completely: no ad is requested and nothing is sent
+          to AdMob.
+        </p>
+
         <h3>About signing in</h3>
         <p>
           Signing in with Google is optional, and is only needed to buy or
-          restore Premium or to redeem a VIP or school code. It asks Google for the
+          restore &ldquo;Remove ads&rdquo; or to redeem a VIP or school code. It asks Google for the
           account&rsquo;s email address, which the app shows in the Parents area
           and keeps on the phone so a subscriber is recognised on the next
           launch. <strong>We do not store that email anywhere</strong> — there
@@ -102,8 +144,9 @@ export default function AppPrivacyPage() {
 
         <h3>About VIP and school codes</h3>
         <p>
-          A VIP code is a free year of Premium that we give by hand; a school
-          code is a free month that a school hands to its families. When a
+          A VIP code is a free year without ads that we give by hand; a school
+          code is a free month without ads that a school hands to its
+          families. When a
           parent redeems one, the app sends our server the code and the sign-in
           token Google issued for that parent&rsquo;s account, so that the
           redemption belongs to that one family. Our server asks Google whether the token
@@ -151,8 +194,8 @@ export default function AppPrivacyPage() {
             The signed-in parent&rsquo;s email address, if a parent signed in.
           </li>
           <li>
-            Whether Premium is active, as last reported by Google Play, so a
-            subscriber keeps Premium while offline.
+            Whether &ldquo;Remove ads&rdquo; is active, as last reported by
+            Google Play, so a subscriber stays ad-free while offline.
           </li>
           <li>
             When a redeemed VIP or school code ends, and a random number our
@@ -173,12 +216,15 @@ export default function AppPrivacyPage() {
           no way for us to restore it.
         </p>
         <p>
-          The only thing we hold is the code record described above. To
-          have it deleted, write to the contact address below; the code stops
-          working when we do.
+          The only thing we hold is the code record described above.
+          &ldquo;Delete account&rdquo; in the Parents area deletes it from our
+          server straight away; the{' '}
+          <Link href="/delete-data">delete your data</Link> page has the steps,
+          and how to ask by email instead.
         </p>
         <p>
-          To cancel Premium or delete what Google holds about your purchase, use
+          To cancel &ldquo;Remove ads&rdquo; or delete what Google holds about
+          your purchase or the ads, use
           your Google account and Google Play; that data is theirs, not ours.
         </p>
 
@@ -197,11 +243,17 @@ export default function AppPrivacyPage() {
             No Qissora account. Our server holds nothing about you beyond a
             redeemed code&rsquo;s record.
           </li>
-          <li>No advertising, and no advertising identifiers.</li>
-          <li>No analytics, crash reporting or usage telemetry.</li>
+          <li>
+            No personalised ads, no remarketing, and no Android advertising
+            ID.
+          </li>
+          <li>No analytics, crash reporting or usage telemetry of our own.</li>
           <li>No location, contacts, camera, microphone or photo access.</li>
           <li>No social features, no sharing, no user-generated content.</li>
-          <li>Nothing sold or shared with anyone.</li>
+          <li>
+            Nothing sold. The only data shared is what Google AdMob needs to
+            show a banner ad, described above.
+          </li>
         </ul>
 
         <h2>Permissions the app asks for</h2>
@@ -220,8 +272,8 @@ export default function AppPrivacyPage() {
             with pause and skip controls.
           </li>
           <li>
-            <strong>Billing</strong> — to sell Qissora Premium through Google
-            Play.
+            <strong>Billing</strong> — to sell the &ldquo;Remove ads&rdquo;
+            subscription through Google Play.
           </li>
           <li>
             <strong>Biometric and fingerprint</strong> — added by Google&rsquo;s
@@ -237,16 +289,18 @@ export default function AppPrivacyPage() {
           guardian, and we have designed it so that{' '}
           <strong>nothing about the child is ever transmitted</strong>. The
           child&rsquo;s first name, their favourites and their listening history
-          are entered and kept on the phone and never leave it. The app shows no
-          ads, contains no analytics or tracking, and has no social or sharing
-          features.
+          are entered and kept on the phone and never leave it. The app&rsquo;s
+          only ads are child-directed, G-rated and non-personalised, as
+          described above; it contains no analytics or tracking of its own,
+          and has no social or sharing features.
         </p>
         <p>
-          The parts that do use the internet are the parents&rsquo; parts:
-          streaming the stories, and — only if a parent chooses — signing in
-          with Google to buy or restore Premium or to redeem a VIP or school code. A
-          parent who never signs in
-          never sends us or Google anything but a request for a story file.
+          The parts that use the internet are streaming the stories, requesting
+          a banner ad from Google AdMob, and — only if a parent chooses —
+          signing in with Google to buy or restore &ldquo;Remove ads&rdquo; or
+          to redeem a VIP or school code. A parent who never signs in sends us
+          nothing but requests for story files, and sends Google only the ad
+          requests described above, which stop once the ads are removed.
         </p>
         <p>
           We believe this meets the US Children&rsquo;s Online Privacy

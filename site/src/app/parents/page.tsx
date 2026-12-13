@@ -8,7 +8,7 @@ import { Section } from '@/components/Section';
 export const metadata: Metadata = {
   title: 'For Parents',
   description:
-    'Qissora for parents: safe content, no ads, no tracking, a ' +
+    'Qissora for parents: safe content, child-safe ads only, a ' +
     'PIN-protected parents area, a sleep timer and listening stats.',
   alternates: { canonical: '/parents' },
 };
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 const faqs = [
   [
     'Is Qissora safe for children?',
-    'Yes. There are no ads, no tracking and no links out of the app. Every story is written, narrated and checked by our team.',
+    'Yes. The only ad is a small banner from Google AdMob, set up for children: child-directed and non-personalised, and a parent can remove it with the Remove ads subscription. There is no analytics, and every story is written, narrated and checked by our team.',
   ],
   [
     'Which ages is it for?',

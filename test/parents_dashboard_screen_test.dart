@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:qissora/models/challenges.dart';
 import 'package:qissora/models/story_data.dart';
 import 'package:qissora/screens/parents_dashboard_screen.dart';
+import 'package:qissora/services/premium_service.dart';
 import 'package:qissora/services/storage_service.dart';
 
 import 'test_helpers.dart';
@@ -14,8 +15,10 @@ void main() {
   setUp(() async => dir = await setUpStorage());
   tearDown(() async => tearDownStorage(dir));
 
-  Future<void> open(WidgetTester tester) async {
-    await tester.pumpWidget(hostScreen(const ParentsDashboardScreen()));
+  Future<void> open(WidgetTester tester, {PremiumService? premium}) async {
+    await tester.pumpWidget(
+      hostScreen(const ParentsDashboardScreen(), premium: premium),
+    );
     await tester.pump();
   }
 
@@ -30,6 +33,7 @@ void main() {
     testWidgets('shows the child name a parent set', (tester) async {
       await writeToStorage(tester, () => StorageService.setChildName('Fatima'));
       await open(tester);
+      await scrollTo(tester, find.text("Child's Name"));
 
       expect(find.text("Child's Name"), findsOneWidget);
       expect(find.text('Fatima'), findsOneWidget);
@@ -49,6 +53,7 @@ void main() {
         await StorageService.markCompleted(story.id);
       });
       await open(tester);
+      await scrollTo(tester, find.text('Completed'));
 
       expect(find.text('1'), findsWidgets, reason: 'one completed listen');
       expect(
@@ -80,6 +85,27 @@ void main() {
         findsNothing,
         reason: 'nothing is downloaded - the audio ships with the app',
       );
+    });
+  });
+
+  group('account card', () {
+    testWidgets('offers codes and Google sign-in on Android', (tester) async {
+      await open(tester, premium: PremiumService.forTesting());
+      await scrollTo(tester, find.text('Sign in with Google'));
+
+      expect(find.text('Have a code?'), findsOneWidget);
+      expect(find.text('Sign in with Google'), findsOneWidget);
+    });
+
+    testWidgets('on iOS offers neither, but keeps restore', (tester) async {
+      PremiumService.appleForTesting = true;
+      addTearDown(() => PremiumService.appleForTesting = null);
+      await open(tester, premium: PremiumService.forTesting());
+      await scrollTo(tester, find.text('Manage subscription'));
+
+      expect(find.text('Have a code?'), findsNothing);
+      expect(find.text('Sign in with Google'), findsNothing);
+      expect(find.text('Restore purchase'), findsOneWidget);
     });
   });
 

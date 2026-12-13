@@ -2,13 +2,15 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { AppCta } from '@/components/AppCta';
+import { T } from '@/components/LanguageProvider';
 import { contact, nav } from '@/lib/site';
 
 const legal = [
-  { href: '/privacy', label: 'Privacy Policy' },
-  { href: '/app-privacy', label: 'App Privacy Policy' },
-  { href: '/terms', label: 'Terms of Use' },
-  { href: '/contact', label: 'Contact' },
+  { href: '/privacy', label: 'Privacy Policy', labelUr: 'رازداری کی پالیسی' },
+  { href: '/app-privacy', label: 'App Privacy Policy', labelUr: 'ایپ کی رازداری کی پالیسی' },
+  { href: '/delete-data', label: 'Delete your data', labelUr: 'اپنا ڈیٹا حذف کریں' },
+  { href: '/terms', label: 'Terms of Use', labelUr: 'استعمال کی شرائط' },
+  { href: '/contact', label: 'Contact', labelUr: 'رابطہ' },
 ];
 
 export function Footer() {
@@ -29,26 +31,35 @@ export function Footer() {
             </span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-relaxed">
-            Kids Islamic audio stories by Imaan &amp; Akhlaq. Every story
-            carries a beautiful lesson — listen, learn and grow up with good
-            values.
+            <T
+              en="Kids Islamic audio stories by Imaan & Akhlaq. Every story carries a beautiful lesson — listen, learn and grow up with good values."
+              ur="ایمان اور اخلاق کی طرف سے بچوں کے لیے اسلامی آڈیو کہانیاں۔ ہر کہانی میں ایک خوبصورت سبق ہے — سنیں، سیکھیں اور اچھے اخلاق کے ساتھ بڑے ہوں۔"
+            />
           </p>
-          <AppCta className="btn-secondary mt-6 text-sm">
-            Get it on Google Play
-          </AppCta>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <AppCta className="btn-secondary text-sm">
+              <T en="Get it on Google Play" ur="گوگل پلے سے حاصل کریں" />
+            </AppCta>
+            <AppCta store="appStore" className="btn-secondary text-sm">
+              <T en="Download on the App Store" ur="ایپ اسٹور سے ڈاؤن لوڈ کریں" />
+            </AppCta>
+          </div>
         </div>
 
         <nav aria-label="Footer">
           <h2 className="font-display text-sm font-bold tracking-wider
             text-white uppercase">
-            Explore
+            <T en="Explore" ur="دیکھیں" />
           </h2>
           <ul className="mt-4 space-y-2 text-sm">
-            {[...nav, { href: '/imaan-akhlaq', label: 'Imaan & Akhlaq' }].map(
+            {[
+              ...nav,
+              { href: '/imaan-akhlaq', label: 'Imaan & Akhlaq', labelUr: 'ایمان اور اخلاق' },
+            ].map(
               (item) => (
                 <li key={item.href}>
                   <Link href={item.href} className="hover:text-white">
-                    {item.label}
+                    <T en={item.label} ur={item.labelUr} />
                   </Link>
                 </li>
               ),
@@ -59,19 +70,20 @@ export function Footer() {
         <div>
           <h2 className="font-display text-sm font-bold tracking-wider
             text-white uppercase">
-            Get in touch
+            <T en="Get in touch" ur="رابطہ کریں" />
           </h2>
           <ul className="mt-4 space-y-2 text-sm">
             {legal.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="hover:text-white">
-                  {item.label}
+                  <T en={item.label} ur={item.labelUr} />
                 </Link>
               </li>
             ))}
             <li>
               <a href={contact.whatsappUrl} className="hover:text-white">
-                WhatsApp {contact.whatsappDisplay}
+                <T en="WhatsApp" ur="واٹس ایپ" />{' '}
+                <bdi dir="ltr">{contact.whatsappDisplay}</bdi>
               </a>
             </li>
             <li>
@@ -86,8 +98,16 @@ export function Footer() {
       <div className="border-t border-white/10">
         <div className="section flex flex-col items-center justify-between
           gap-2 py-6 text-xs sm:flex-row">
-          <p>© {new Date().getFullYear()} Imaan &amp; Akhlaq. All rights reserved.</p>
-          <p>Nurturing Faith &amp; Character</p>
+          <p>
+            © {new Date().getFullYear()}{' '}
+            <T
+              en="Imaan & Akhlaq. All rights reserved."
+              ur="ایمان اور اخلاق۔ جملہ حقوق محفوظ ہیں۔"
+            />
+          </p>
+          <p>
+            <T en="Nurturing Faith & Character" ur="ایمان اور کردار کی پرورش" />
+          </p>
         </div>
       </div>
     </footer>

@@ -15,12 +15,15 @@ import '../theme/app_theme.dart';
 import '../theme/text_direction.dart';
 import '../widgets/paywall_sheet.dart';
 import '../widgets/access_code_dialog.dart';
+import '../widgets/contact_card.dart';
 
-/// Google Play's page for managing this app's subscription.
-final Uri _manageSubscriptionUri = Uri.parse(
-  'https://play.google.com/store/account/subscriptions'
-  '?package=com.imaanakhlaq.qissora',
-);
+/// The store's page for managing this app's subscription.
+Uri get _manageSubscriptionUri => PremiumService.isApple
+    ? Uri.parse('https://apps.apple.com/account/subscriptions')
+    : Uri.parse(
+        'https://play.google.com/store/account/subscriptions'
+        '?package=com.imaanakhlaq.qissora',
+      );
 
 /// Simple parents dashboard shown after successful PIN entry:
 /// change PIN, edit child's name, and see app info.
@@ -238,7 +241,14 @@ class _ParentsDashboardScreenState extends State<ParentsDashboardScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         const _AccountCard(),
-        const SizedBox(height: 20),
+        const SizedBox(height: 14),
+        // Not on iOS: Apple only lets approved nonprofits ask for donations,
+        // and never through a payment arranged outside the App Store.
+        if (!PremiumService.isApple) ...[
+          const _DonateCard(),
+          const SizedBox(height: 20),
+        ] else
+          const SizedBox(height: 6),
 
         // ---- What to try with your child today ----
         const _ChallengeCard(),
@@ -436,9 +446,15 @@ class _AccountCard extends StatelessWidget {
     final canBuy = !isPremium || code == CodeKind.school;
     // A code can be entered by a family without one, by one on a school
     // trial, or by a VIP one whose year is nearly up.
+    // Not on iOS: codes need a Google account, and Apple wants ad-free
+    // access bought through the App Store.
     final offerCode =
+        !PremiumService.isApple &&
         !premium.isSubscribed &&
         (code != CodeKind.vip || (codeDaysLeft ?? 0) < 30);
+    // On iOS the App Store account carries the purchase, so there is no
+    // Google sign-in to offer.
+    final googleAccount = !PremiumService.isApple;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -474,7 +490,7 @@ class _AccountCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      isPremium ? 'Qissora Premium' : 'Free plan',
+                      isPremium ? 'Ad-free' : 'Free, with ads',
                       style: AppTheme.headline(size: 18, color: Colors.white),
                     ),
                     Text(
@@ -498,8 +514,8 @@ class _AccountCard extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.light.secondary,
                 ),
-                icon: const Icon(Icons.lock_open_rounded, size: 20),
-                label: const Text('Get Premium'),
+                icon: const Icon(Icons.block, size: 20),
+                label: const Text('Remove ads'),
               ),
             ),
           Wrap(
@@ -525,7 +541,9 @@ class _AccountCard extends StatelessWidget {
               ),
             ],
           ),
-          if (premium.accountEmail case final email?) ...[
+          if (!googleAccount)
+            const SizedBox.shrink()
+          else if (premium.accountEmail case final email?) ...[
             const Divider(color: Colors.white24, height: 20),
             Row(
               children: [
@@ -581,13 +599,91 @@ class _AccountCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'New phone? Sign in to get your Premium back.',
+              'New phone? Sign in to keep it ad-free.',
               style: AppTheme.body(
                 size: 12,
                 color: Colors.white.withValues(alpha: 0.7),
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Donations are arranged by hand: the button opens a WhatsApp chat with the
+/// team, who send the payment details there. No money moves in the app.
+class _DonateCard extends StatelessWidget {
+  const _DonateCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: c.surfaceLowest,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: c.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  color: c.primaryFixed,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(Icons.volunteer_activism, color: c.primaryDeep),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Donate to Qissora',
+                      style: AppTheme.headline(size: 18, color: c.headline),
+                    ),
+                    Text(
+                      'Help us keep every story free and record new ones.',
+                      style: AppTheme.body(size: 13, color: c.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () => openWhatsApp(
+                context,
+                message:
+                    'Assalam o Alaikum! I would like to donate to Qissora. '
+                    'Please share the payment details.',
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF1FA855),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+              icon: const Icon(Icons.chat_rounded, size: 20),
+              label: const Text('Donate via WhatsApp'),
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Opens WhatsApp ($contactWhatsAppDisplay). We will send the '
+            'payment details there.',
+            style: AppTheme.body(size: 12, color: c.outline),
+          ),
         ],
       ),
     );
@@ -609,18 +705,16 @@ String _planLine(
       _ => 'in $daysLeft days',
     };
     return switch (code) {
-      CodeKind.vip when daysLeft >= 30 =>
-        'VIP: every episode is unlocked until $date',
+      CodeKind.vip when daysLeft >= 30 => 'VIP: no ads until $date',
       CodeKind.vip => 'VIP ends $left, on $date. Ask us for a new code.',
-      CodeKind.school when daysLeft >= 7 =>
-        'School trial: every episode is unlocked until $date',
+      CodeKind.school when daysLeft >= 7 => 'School: no ads until $date',
       CodeKind.school =>
-        'School trial ends $left, on $date. Get Premium to keep listening.',
+        'School code ends $left, on $date. Ads come back after that.',
     };
   }
   return isPremium
-      ? 'Every episode is unlocked'
-      : 'Episode 1 of each series, as a preview';
+      ? 'Every story, no ads. Thank you!'
+      : 'Every story is free. Remove ads anytime.';
 }
 
 /// Removes the Google account from Qissora, after saying plainly that the
@@ -635,9 +729,11 @@ Future<void> _confirmDeleteAccount(
     builder: (ctx) => AlertDialog(
       title: const Text('Delete account?'),
       content: const Text(
-        'This signs your Google account out of Qissora and removes its '
-        'access. It does not cancel a subscription: to stop paying, use '
-        '"Manage subscription" in Google Play.',
+        'This signs your Google account out of Qissora, removes its access, '
+        'and deletes any VIP or school code record we hold for it. Google '
+        'will ask you to confirm the account first. It does not cancel a '
+        'subscription: to stop paying, use "Manage subscription" in Google '
+        'Play.',
       ),
       actions: [
         TextButton(
@@ -652,11 +748,19 @@ Future<void> _confirmDeleteAccount(
     ),
   );
   if (ok != true) return;
-  await premium.deleteAccount();
+  final forgotten = await premium.deleteAccount();
   if (context.mounted) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Account removed')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          forgotten
+              ? 'Account removed'
+              : 'Account removed from this phone, but your code record '
+                    "couldn't be deleted. Sign in again and retry when "
+                    "you're online, or write to us.",
+        ),
+      ),
+    );
   }
 }
 

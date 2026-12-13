@@ -5,15 +5,13 @@ export const siteUrl = 'https://qissora.app';
 export const appStoreLinks = {
   googlePlay:
     'https://play.google.com/store/apps/details?id=com.imaanakhlaq.qissora',
-  appStore: '#',
+  appStore: 'https://apps.apple.com/app/id6846158890',
 
   /**
-   * Whether the store listings are live. Neither is yet — the Play URL above
-   * answers 404 — so `AppCta` shows "coming soon" rather than linking to it.
-   * Flip this to true on the day the app is published, and check both URLs
-   * above resolve before you do.
+   * Which store listings are live. Google Play went live in November 2026,
+   * the App Store on 13 December 2026.
    */
-  published: false,
+  published: { googlePlay: true, appStore: true },
 };
 
 export const contact = {
@@ -23,9 +21,9 @@ export const contact = {
 };
 
 export const nav = [
-  { href: '/', label: 'Home' },
-  { href: '/stories', label: 'Stories' },
-  { href: '/categories', label: 'Categories' },
-  { href: '/about', label: 'About' },
-  { href: '/parents', label: 'Parents' },
+  { href: '/', label: 'Home', labelUr: 'ہوم' },
+  { href: '/stories', label: 'Stories', labelUr: 'کہانیاں' },
+  { href: '/categories', label: 'Categories', labelUr: 'زمرے' },
+  { href: '/about', label: 'About', labelUr: 'ہمارے بارے میں' },
+  { href: '/parents', label: 'Parents', labelUr: 'والدین کے لیے' },
 ];

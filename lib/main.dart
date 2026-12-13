@@ -13,11 +13,14 @@ import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/parents_lock_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/ad_service.dart';
 import 'services/audio_player_service.dart';
 import 'services/premium_service.dart';
 import 'services/storage_service.dart';
 import 'services/theme_controller.dart';
 import 'theme/app_theme.dart';
+import 'theme/story_window.dart';
+import 'widgets/ad_banner.dart';
 import 'widgets/mini_player.dart';
 import 'widgets/paywall_sheet.dart';
 
@@ -42,6 +45,9 @@ Future<void> main() async {
   // Not awaited: Google Play can take a few seconds to answer, and the cached
   // entitlement is loaded straight away inside.
   unawaited(PremiumService.instance.init());
+  // Child-directed, family-safe ads (Android/iOS only). Not awaited so a
+  // slow ads SDK never holds up the first frame.
+  unawaited(AdService.init());
   runApp(const MyApp());
 }
 
@@ -143,61 +149,78 @@ class _MainScreenState extends State<MainScreen> {
       bottomNavigationBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // Hidden once ads are removed; never shown on the full-screen
+          // player or in Bedtime, which are pushed over this bar.
+          const AdBanner(),
           const MiniPlayer(),
-          Container(
-            decoration: BoxDecoration(
-              color: c.surfaceLowest,
-              boxShadow: [
-                BoxShadow(
-                  color: c.shadow.withValues(alpha: c.isDark ? 0.3 : 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-            ),
+          // A floating bar: one rounded surface lifted off the page, the
+          // active tab a navy pill with its name, the rest icons only.
+          ColoredBox(
+            color: c.background,
             child: SafeArea(
               top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _NavIcon(
-                      icon: Icons.home_outlined,
-                      activeIcon: Icons.home,
-                      label: 'Home',
-                      isActive: _selectedIndex == 0,
-                      onTap: () => _onItemTapped(0),
-                    ),
-                    _NavIcon(
-                      icon: Icons.auto_stories_outlined,
-                      activeIcon: Icons.auto_stories,
-                      label: 'Library',
-                      isActive: _selectedIndex == 1,
-                      onTap: () => _onItemTapped(1),
-                    ),
-                    _NavIcon(
-                      icon: Icons.help_outline,
-                      activeIcon: Icons.help,
-                      label: 'FAQs',
-                      isActive: _selectedIndex == 2,
-                      onTap: () => _onItemTapped(2),
-                    ),
-                    _NavIcon(
-                      icon: Icons.info_outline,
-                      activeIcon: Icons.info,
-                      label: 'About',
-                      isActive: _selectedIndex == 3,
-                      onTap: () => _onItemTapped(3),
-                    ),
-                    _NavIcon(
-                      icon: Icons.lock_outline,
-                      activeIcon: Icons.lock,
-                      label: 'Parents',
-                      isActive: _selectedIndex == 4,
-                      onTap: () => _onItemTapped(4),
+              minimum: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(14, 6, 14, 0),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                decoration: BoxDecoration(
+                  color: c.surfaceLowest,
+                  borderRadius: BorderRadius.circular(24),
+                  boxShadow: [
+                    BoxShadow(
+                      color: c.shadow.withValues(alpha: c.isDark ? 0.35 : 0.12),
+                      blurRadius: 30,
+                      offset: const Offset(0, 12),
                     ),
                   ],
+                ),
+                // Labels follow the story language; the tab order stays put
+                // so the bar doesn't shuffle when the language changes.
+                child: ValueListenableBuilder(
+                  valueListenable: StorageService.languageListenable(),
+                  builder: (context, _, __) {
+                    final lang = StorageService.getLanguage();
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _NavIcon(
+                          icon: Icons.home_outlined,
+                          activeIcon: Icons.home,
+                          label: lang.pick('Home', 'ہوم'),
+                          isActive: _selectedIndex == 0,
+                          onTap: () => _onItemTapped(0),
+                        ),
+                        _NavIcon(
+                          icon: Icons.auto_stories_outlined,
+                          activeIcon: Icons.auto_stories,
+                          label: lang.pick('Library', 'کہانیاں'),
+                          isActive: _selectedIndex == 1,
+                          onTap: () => _onItemTapped(1),
+                        ),
+                        _NavIcon(
+                          icon: Icons.help_outline,
+                          activeIcon: Icons.help,
+                          label: lang.pick('FAQs', 'سوالات'),
+                          isActive: _selectedIndex == 2,
+                          onTap: () => _onItemTapped(2),
+                        ),
+                        _NavIcon(
+                          icon: Icons.info_outline,
+                          activeIcon: Icons.info,
+                          label: lang.pick('About', 'تعارف'),
+                          isActive: _selectedIndex == 3,
+                          onTap: () => _onItemTapped(3),
+                        ),
+                        _NavIcon(
+                          icon: Icons.lock_outline,
+                          activeIcon: Icons.lock,
+                          label: lang.pick('Parents', 'والدین'),
+                          isActive: _selectedIndex == 4,
+                          onTap: () => _onItemTapped(4),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
@@ -207,6 +230,8 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 }
+
+bool _isUrdu(String s) => s.runes.any((r) => r >= 0x0600 && r <= 0x06FF);
 
 class _NavIcon extends StatelessWidget {
   final IconData icon;
@@ -226,36 +251,42 @@ class _NavIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final fg = isActive ? Colors.white : c.onSurfaceVariant;
+    final pill = c.isDark ? StoryWindow.lantern : StoryWindow.night;
+    final iconColor = isActive
+        ? (c.isDark ? StoryWindow.night : StoryWindow.lantern)
+        : c.onSurfaceVariant;
     return Semantics(
       button: true,
       selected: isActive,
-      label: '$label tab',
+      label: label,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(100),
+        borderRadius: BorderRadius.circular(16),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          // Five tabs share the bar, so each pill stays narrow enough to
-          // fit a 320 dp wide phone.
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          height: 44,
+          padding: EdgeInsets.symmetric(horizontal: isActive ? 14 : 12),
           decoration: BoxDecoration(
-            color: isActive ? c.secondary : Colors.transparent,
-            borderRadius: BorderRadius.circular(100),
+            color: isActive ? pill : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
           ),
-          child: Column(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(isActive ? activeIcon : icon, color: fg, size: 24),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
+              Icon(isActive ? activeIcon : icon, color: iconColor, size: 22),
+              if (isActive) ...[
+                const SizedBox(width: 7),
+                Text(
+                  label,
+                  style: TextStyle(
+                    // Nastaleeq reads small next to Latin at the same size.
+                    fontSize: _isUrdu(label) ? 15 : 13,
+                    fontWeight: FontWeight.w800,
+                    color: c.isDark ? StoryWindow.night : Colors.white,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

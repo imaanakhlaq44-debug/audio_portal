@@ -1,7 +1,11 @@
 import Image from 'next/image';
 
 import { AppCta } from '@/components/AppCta';
-import { catalogue } from '@/data/stories';
+import { T } from '@/components/LanguageProvider';
+import { seriesInLanguage } from '@/data/stories';
+
+// Every series is told in both languages, so count it once.
+const seriesCount = seriesInLanguage('english').length;
 
 /** The download call to action, shared by the home and stories pages. */
 export function CtaSection() {
@@ -25,26 +29,34 @@ export function CtaSection() {
               className="mx-auto rounded-2xl shadow-[var(--shadow-lift)]"
             />
             <h2 className="mt-6 text-3xl text-white sm:text-4xl">
-              Step into a world of stories with Qissora
+              <T
+                en="Step into a world of stories with Qissora"
+                ur="Qissora کے ساتھ کہانیوں کی دنیا میں قدم رکھیں"
+              />
             </h2>
             <p className="mt-3 text-base text-white/85 sm:text-lg">
-              {catalogue.series} series, {catalogue.episodes} episodes,
-              English and Urdu — all in one app.
+              <T
+                en={`${seriesCount} series, each in English and Urdu — all in one app.`}
+                ur={`${seriesCount} سلسلے، ہر ایک اردو اور انگریزی میں — سب ایک ایپ میں۔`}
+              />
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <AppCta className="btn bg-white text-pink-deep hover:bg-cream">
-                Get it on Google Play
+                <T en="Get it on Google Play" ur="گوگل پلے سے حاصل کریں" />
               </AppCta>
               <AppCta
                 store="appStore"
                 className="btn border border-white/60 text-white
                   hover:bg-white/10"
               >
-                Download on the App Store
+                <T en="Download on the App Store" ur="ایپ اسٹور سے ڈاؤن لوڈ کریں" />
               </AppCta>
             </div>
             <p className="mt-4 text-xs text-white/70">
-              Until then, every first episode plays free right here.
+              <T
+                en="Or play every first episode free, right here on the website."
+                ur="یا ہر سلسلے کی پہلی قسط یہیں ویب سائٹ پر مفت سنیں۔"
+              />
             </p>
           </div>
         </div>

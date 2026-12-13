@@ -8,6 +8,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Story audio is streamed from audio.qissora.app. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Ads (google_mobile_ads) are child-directed: Google Play's Families
+         policy bars sending the Advertising ID, so drop the permission the
+         ads SDK would otherwise add. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
 
     <application
         android:label="Qissora"
@@ -40,6 +44,11 @@
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <!-- AdMob app ID for Qissora (AdMob app "Qissora: Kids Islamic Stories").
+             The banner unit ID is in lib/services/ad_service.dart. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-4677971083766223~9201927854"/>
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

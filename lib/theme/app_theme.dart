@@ -172,6 +172,12 @@ extension AppColorsContext on BuildContext {
 class AppTheme {
   AppTheme._();
 
+  /// Jameel Noori Nastaleeq (pubspec `fonts:`). The Latin faces have no
+  /// Arabic-script glyphs, so listing it as a fallback sends every Urdu
+  /// letter to Nastaleeq while English stays in Jakarta / Bricolage.
+  static const String urduFamily = 'JameelNoori';
+  static const List<String> urduFallback = [urduFamily];
+
   static TextStyle headline({
     double size = 24,
     FontWeight weight = FontWeight.w700,
@@ -181,7 +187,7 @@ class AppTheme {
       fontSize: size,
       fontWeight: weight,
       color: color,
-    );
+    ).copyWith(fontFamilyFallback: urduFallback);
   }
 
   static TextStyle body({
@@ -193,6 +199,30 @@ class AppTheme {
       fontSize: size,
       fontWeight: weight,
       color: color,
+    ).copyWith(fontFamilyFallback: urduFallback);
+  }
+
+  /// Urdu set in Nastaleeq, with the tall lines it needs. English words
+  /// and digits inside it fall back to Jakarta (the font has no Latin).
+  static TextStyle urdu({
+    double size = 16,
+    FontWeight weight = FontWeight.w400,
+    required Color color,
+    double height = 1.9,
+  }) {
+    return TextStyle(
+      fontFamily: urduFamily,
+      // google_fonts names each weight as its own family, so ask for the
+      // matching one (capped at Bold, the heaviest face bundled).
+      fontFamilyFallback: [
+        GoogleFonts.plusJakartaSans(
+          fontWeight: weight.value > 700 ? FontWeight.w700 : weight,
+        ).fontFamily!,
+      ],
+      fontSize: size,
+      fontWeight: weight,
+      color: color,
+      height: height,
     );
   }
 
@@ -222,9 +252,11 @@ class AppTheme {
         error: c.error,
         onError: Colors.white,
       ),
-      textTheme: GoogleFonts.plusJakartaSansTextTheme(
-        base.textTheme,
-      ).apply(bodyColor: c.onSurface, displayColor: c.headline),
+      textTheme: GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+        bodyColor: c.onSurface,
+        displayColor: c.headline,
+        fontFamilyFallback: urduFallback,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: c.surfaceLowest,
         foregroundColor: c.headline,

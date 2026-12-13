@@ -3,16 +3,21 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/story.dart';
-import '../models/story_data.dart';
 import '../services/premium_service.dart';
 import '../theme/app_theme.dart';
 import 'contact_card.dart';
 
 bool _paywallOpen = false;
 
-/// Shows the Premium paywall over whatever is on screen.
+/// The terms and the app's privacy policy, which both stores (Apple in
+/// particular) want one tap away from any subscription offer.
+final Uri termsUri = Uri.parse('https://qissora.app/terms/');
+final Uri privacyUri = Uri.parse('https://qissora.app/app-privacy/');
+
+/// Shows the "Remove ads" offer over whatever is on screen.
 ///
 /// [story] is what the listener was stopped at, which picks the headline:
 /// the end of a free preview, or a locked episode. Only one paywall is shown
@@ -50,8 +55,9 @@ class _OpenWhileMountedState extends State<_OpenWhileMounted> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Asks a simple multiplication before anything that signs in or spends
-/// money, so a child tapping around cannot reach the Google Play checkout.
+/// Asks a simple multiplication before anything that signs in, spends
+/// money or leaves the app, so a child tapping around cannot reach the
+/// store checkout or WhatsApp.
 Future<bool> confirmGrownUp(BuildContext context, {Random? random}) async {
   final rng = random ?? Random();
   final ok = await showDialog<bool>(
@@ -147,33 +153,35 @@ class _GrownUpDialogState extends State<_GrownUpDialog> {
 Future<void> explainOutcome(BuildContext context, PremiumOutcome outcome) {
   final (title, message) = switch (outcome) {
     PremiumOutcome.unlocked => (
-      'Welcome to Premium!',
-      'Every episode of every series is now unlocked. Happy listening!',
+      'Ads removed!',
+      'Thank you for supporting Qissora. Every story now plays with no ads.',
     ),
     PremiumOutcome.pending => (
       'Payment pending',
-      'Google Play is still confirming your payment. Premium unlocks by '
-          'itself as soon as it goes through.',
+      '${_capital(PremiumService.storeName)} is still confirming your '
+          'payment. The ads go away by themselves as soon as it goes through.',
     ),
     PremiumOutcome.nothingToRestore => (
       'No subscription found',
-      'We could not find a Qissora Premium subscription on the Google Play '
-          'account on this phone.',
+      'We could not find a Qissora "Remove ads" subscription on the '
+          '${PremiumService.isApple ? 'App Store' : 'Google Play'} account '
+          'on this phone.',
     ),
     PremiumOutcome.signedIn => (
       'Signed in',
-      'You are signed in with Google. There is no Premium subscription on '
+      'You are signed in with Google. There is no "Remove ads" subscription on '
           "this phone's Google Play account yet.",
     ),
     PremiumOutcome.unavailable => (
-      'Google Play is not available',
+      '${_capital(PremiumService.storeName)} is not available',
       'Subscriptions could not be reached. Check the internet connection '
-          'and that this phone is signed in to Google Play, then try again.',
+          'and that this phone is signed in to ${PremiumService.storeName}, '
+          'then try again.',
     ),
     PremiumOutcome.failed => (
       'Something went wrong',
       'The subscription did not go through. Please try again. If you were '
-          'charged, tap "Restore purchase" to unlock Premium.',
+          'charged, tap "Restore purchase" to remove the ads.',
     ),
     PremiumOutcome.cancelled => ('', ''),
   };
@@ -203,6 +211,8 @@ Future<void> explainOutcome(BuildContext context, PremiumOutcome outcome) {
   );
 }
 
+String _capital(String s) => s[0].toUpperCase() + s.substring(1);
+
 /// Parent-gated subscribe or restore, with the outcome explained.
 /// Returns true once Premium is unlocked.
 ///
@@ -229,22 +239,10 @@ class PaywallSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final premium = context.read<PremiumService>();
-    final story = this.story;
-    final series = story == null ? null : StoryData.seriesOf(story);
-    final previewEnded = story != null && premium.isPreview(story);
-    final headline = previewEnded
-        ? 'Want to hear what happens next?'
-        : 'Unlock every story';
-    final subline = switch ((previewEnded, series)) {
-      (true, final s?) =>
-        'That was the free preview of ${s.title}. Premium plays the whole '
-            'story, and every other one.',
-      (false, final s?) =>
-        'This episode of ${s.title} is part of Qissora Premium.',
-      _ => 'Every episode of every series, in English and Urdu.',
-    };
-    final seriesCount = StoryData.allSeries.length;
-    final episodeCount = StoryData.allStories.length;
+    const headline = 'Listen with no ads';
+    const subline =
+        'Every story in Qissora is free. Remove the ads for a calmer '
+        'listen, and help us make more stories.';
 
     return Container(
       decoration: BoxDecoration(
@@ -293,7 +291,7 @@ class PaywallSheet extends StatelessWidget {
                       ),
                     ),
                     child: Icon(
-                      Icons.workspace_premium,
+                      Icons.block,
                       color: AppColors.light.secondaryFixed,
                       size: 40,
                     ),
@@ -309,7 +307,7 @@ class PaywallSheet extends StatelessWidget {
                       borderRadius: BorderRadius.circular(100),
                     ),
                     child: Text(
-                      'QISSORA PREMIUM',
+                      'REMOVE ADS',
                       style: AppTheme.body(
                         size: 11,
                         weight: FontWeight.w700,
@@ -342,36 +340,31 @@ class PaywallSheet extends StatelessWidget {
               child: Column(
                 children: [
                   _Benefit(
-                    icon: Icons.library_music_outlined,
+                    icon: Icons.block,
                     tint: c.primaryFixed,
                     fg: c.primaryDeep,
-                    title:
-                        'All $seriesCount series, all $episodeCount '
-                        'episodes',
+                    title: 'No ads anywhere',
                     subtitle:
-                        'Stories of the Prophets and moral series, '
-                        'from start to finish.',
+                        'No banners on any screen, for every child on '
+                        'this phone.',
                   ),
                   _Benefit(
-                    icon: Icons.translate,
+                    icon: Icons.favorite_outline,
                     tint: c.secondaryFixed,
                     fg: c.secondaryDeep,
-                    title: 'English and Urdu',
-                    subtitle: 'Every story narrated in both languages.',
-                  ),
-                  _Benefit(
-                    icon: Icons.auto_awesome_outlined,
-                    tint: c.tertiaryFixed,
-                    fg: c.tertiary,
-                    title: 'New stories as they arrive',
-                    subtitle: 'Fresh series are added to Premium for you.',
+                    title: 'Support new stories',
+                    subtitle:
+                        'Your payment helps us record more series in '
+                        'English and Urdu.',
                   ),
                   _Benefit(
                     icon: Icons.verified_user_outlined,
                     tint: c.surfaceHigh,
                     fg: c.primaryDeep,
-                    title: 'Safe for children',
-                    subtitle: 'No ads, ever. Cancel anytime in Google Play.',
+                    title: 'Cancel anytime',
+                    subtitle:
+                        'Managed by ${PremiumService.storeName}. The '
+                        'stories stay free either way.',
                   ),
                 ],
               ),
@@ -403,12 +396,48 @@ class PaywallSheet extends StatelessWidget {
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 0, 32, 20),
+              padding: const EdgeInsets.fromLTRB(32, 0, 32, 4),
               child: Text(
-                'For parents: signing in and subscribing need a grown-up. '
-                'Payment is handled securely by Google Play.',
+                PremiumService.isApple
+                    ? 'For parents: subscribing needs a grown-up. Payment is '
+                          'handled securely by the App Store.'
+                    : 'For parents: signing in and subscribing need a '
+                          'grown-up. Payment is handled securely by Google '
+                          'Play.',
                 textAlign: TextAlign.center,
                 style: AppTheme.body(size: 12, color: c.outline),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(32, 4, 32, 0),
+              child: Text(
+                '"Remove ads" renews by itself every month or every year, '
+                'at the price shown, until you cancel it in '
+                '${PremiumService.storeName}. Cancel at least 24 hours '
+                'before it renews to stop the next payment.',
+                textAlign: TextAlign.center,
+                style: AppTheme.body(size: 11, color: c.outline),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () =>
+                        launchUrl(termsUri, mode: LaunchMode.externalApplication),
+                    child: const Text('Terms of Use'),
+                  ),
+                  Text('•', style: TextStyle(color: c.outline)),
+                  TextButton(
+                    onPressed: () => launchUrl(
+                      privacyUri,
+                      mode: LaunchMode.externalApplication,
+                    ),
+                    child: const Text('Privacy Policy'),
+                  ),
+                ],
               ),
             ),
           ],
@@ -490,7 +519,9 @@ class _CheckoutState extends State<_Checkout> {
                   )
                 : const Icon(Icons.lock_open_rounded),
             label: Text(
-              premium.isSignedIn ? 'Subscribe' : 'Continue with Google',
+              PremiumService.isApple || premium.isSignedIn
+                  ? 'Subscribe'
+                  : 'Continue with Google',
               style: AppTheme.body(
                 size: 16,
                 weight: FontWeight.w700,

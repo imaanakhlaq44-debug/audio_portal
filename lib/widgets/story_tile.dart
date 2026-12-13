@@ -12,9 +12,8 @@ import 'story_progress_bar.dart';
 /// A single row entry used in Library, categories and search results.
 ///
 /// Shows cover, title, category/duration, saved progress bar, and a play /
-/// pause button that reflects the live player state for this story. Without
-/// Premium, a locked episode shows a lock and the free one a "Free preview"
-/// badge.
+/// pause button that reflects the live player state for this story. Every
+/// story is free, so the lock styling below no longer shows.
 class StoryTile extends StatelessWidget {
   final Story story;
   final VoidCallback onTap;
@@ -32,7 +31,6 @@ class StoryTile extends StatelessWidget {
     final c = context.colors;
     final premium = context.watch<PremiumService>();
     final locked = premium.isLocked(story);
-    final preview = !premium.isPremium && premium.isPreview(story);
     return Consumer<AudioPlayerService>(
       builder: (context, player, _) {
         final isCurrent = player.currentStory?.id == story.id;
@@ -43,7 +41,7 @@ class StoryTile extends StatelessWidget {
           button: true,
           label:
               '${story.title}, ${story.category.label}'
-              '${locked ? ', Premium' : (preview ? ', free preview' : '')}',
+              '${locked ? ', locked' : ''}',
           child: Material(
             color: Colors.transparent,
             child: InkWell(
@@ -139,10 +137,6 @@ class StoryTile extends StatelessWidget {
                               ),
                             ],
                           ),
-                          if (preview) ...[
-                            const SizedBox(height: 6),
-                            const _Badge(label: 'FREE PREVIEW'),
-                          ],
                           const SizedBox(height: 6),
                           StoryProgressBar(storyId: story.id),
                         ],
@@ -163,32 +157,6 @@ class StoryTile extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-/// Small pill that marks the free preview episode.
-class _Badge extends StatelessWidget {
-  final String label;
-  const _Badge({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-      decoration: BoxDecoration(
-        color: c.success.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(100),
-      ),
-      child: Text(
-        label,
-        style: AppTheme.body(
-          size: 10,
-          weight: FontWeight.w700,
-          color: c.success,
-        ).copyWith(letterSpacing: 0.6),
-      ),
     );
   }
 }
