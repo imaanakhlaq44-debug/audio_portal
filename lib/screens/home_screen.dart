@@ -573,7 +573,7 @@ class _Sheet extends StatelessWidget {
             language: language,
           ),
           SizedBox(
-            height: 232,
+            height: 214,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 22),
@@ -907,73 +907,97 @@ class _ValueSticker extends StatelessWidget {
   }
 }
 
-/// A series cover in the arch the whole app uses for artwork.
+/// The colour band under each prophet's poster, picked to sit with that
+/// cover's palette. Keyed by the cover file, so English and Urdu share it.
+const _posterTones = <String, Color>{
+  'adam': Color(0xFF7A4B2A),
+  'idris': Color(0xFF2E4A7A),
+  'nuh': Color(0xFF1F4F6E),
+  'hud': Color(0xFF8A5A1E),
+  'salih': Color(0xFF6B3A5E),
+  'ibrahim': Color(0xFF9A3B2A),
+  'lut': Color(0xFF3D5A3A),
+};
+
+Color _posterTone(Series series) {
+  final file = series.coverAsset.split('/').last.split('.').first;
+  return _posterTones[file] ?? StoryWindow.night;
+}
+
+/// A prophet series as a poster: the whole square cover, which carries the
+/// series title in its artwork, over a band in the series' own colour.
 class _ArchCard extends StatelessWidget {
   final Series series;
   const _ArchCard({required this.series});
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    const width = 128.0;
+    const width = 140.0;
+    final tone = _posterTone(series);
     return Semantics(
       button: true,
       label: series.title,
       child: GestureDetector(
         onTap: () => openSeries(context, series),
-        child: SizedBox(
+        child: Container(
           width: width,
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+            color: tone,
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: StoryWindow.night.withValues(alpha: 0.28),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(width / 2),
-                  bottom: Radius.circular(22),
-                ),
-                child: SizedBox(
-                  height: 168,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(series.coverAsset, fit: BoxFit.cover),
-                      PositionedDirectional(
-                        start: 9,
-                        bottom: 9,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: StoryWindow.night.withValues(alpha: 0.75),
-                            borderRadius: BorderRadius.circular(100),
-                          ),
-                          child: Text(
-                            series.episodeCountLabel,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                            ),
+              SizedBox(
+                height: width,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(series.coverAsset, fit: BoxFit.cover),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 30,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [tone.withValues(alpha: 0), tone],
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                series.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                textDirection: textDirectionOf(series.title),
-                style: AppTheme.body(
-                  size: 13,
-                  weight: FontWeight.w700,
-                  color: c.headline,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      series.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textDirection: textDirectionOf(series.title),
+                      style: AppTheme.body(
+                        size: 13.5,
+                        weight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ],
