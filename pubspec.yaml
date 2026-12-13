@@ -2,7 +2,7 @@ name: qissora
 description: "Qissora - Kids Islamic audio stories by Imaan & Akhlaq"
 publish_to: 'none'
 
-version: 1.4.0+8
+version: 1.4.1+9
 
 environment:
   sdk: ^3.9.2

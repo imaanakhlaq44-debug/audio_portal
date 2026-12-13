@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.1
+
+New covers and a cleaner Home.
+
+### Changed
+
+- **New covers** for eleven series, each with its title on the artwork.
+- **Prophet and value series as posters:** the whole cover over a band in
+  the series' own colour, with just the title.
+
+### Fixed
+
+- **Urdu stays in Urdu:** the category, minutes and Play button on the
+  series page, story rows, category screens and Now Playing were in English.
+- **The Home picture is no longer mirrored in Urdu,** which turned the cover
+  lettering backwards.
+
 ## 1.4.0
 
 Qissora is now free: every episode of every series plays in full for
