@@ -71,12 +71,15 @@ Codemagic's own counter, so nothing needs bumping; the version name
 (e.g. 1.4.0) still comes from `pubspec.yaml`.
 
 Done on 12 December 2026: Codemagic is set up (app `audio_portal`, branch
-`feature/vip-codes`, API key "Qissora ASC key", certificate "Qissora
+`main` since 13 December 2026 (was `feature/vip-codes`), API key "Qissora ASC key", certificate "Qissora
 distribution", profile `qissora_app_store` valid until 11 December 2027).
 Build 1.4.0 (3) is in TestFlight. Fixes needed on the way: Flutter pinned to
 3.44.3 (3.50 breaks 19 tests), camera/microphone purpose strings (error
 90683 from image_picker), and `ITSAppUsesNonExemptEncryption` = false.
 Steps 9 to 11 below are done.
+
+13 December 2026: build for 1.4.1 started from `main` (new covers, poster
+cards, Urdu fixes). Android 1.4.1 (9) bundle built locally.
 
 9. Sign up on Codemagic (500 free macOS minutes a month) and connect the
    GitHub repo `imaanakhlaq44-debug/audio_portal`.
