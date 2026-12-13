@@ -78,8 +78,10 @@ Build 1.4.0 (3) is in TestFlight. Fixes needed on the way: Flutter pinned to
 90683 from image_picker), and `ITSAppUsesNonExemptEncryption` = false.
 Steps 9 to 11 below are done.
 
-13 December 2026: build for 1.4.1 started from `main` (new covers, poster
-cards, Urdu fixes). Android 1.4.1 (9) bundle built locally.
+14 December 2026: 1.4.1 (build 6) built from `main` (new covers, poster
+cards, Urdu fixes) and submitted for App Review: Waiting for Review.
+Android 1.4.1 (9) bundle built locally at `store/releases/`; upload to the
+Play Console by hand.
 
 9. Sign up on Codemagic (500 free macOS minutes a month) and connect the
    GitHub repo `imaanakhlaq44-debug/audio_portal`.
