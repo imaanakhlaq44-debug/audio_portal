@@ -80,8 +80,9 @@ Steps 9 to 11 below are done.
 
 14 December 2026: 1.4.1 (build 6) built from `main` (new covers, poster
 cards, Urdu fixes) and submitted for App Review: Waiting for Review.
-Android 1.4.1 (9) bundle built locally at `store/releases/`; upload to the
-Play Console by hand.
+Android 1.4.1 (9) uploaded to Play Console production (100% rollout) and
+sent for Google review the same day; managed publishing is off, so it goes
+live once approved.
 
 9. Sign up on Codemagic (500 free macOS minutes a month) and connect the
    GitHub repo `imaanakhlaq44-debug/audio_portal`.
