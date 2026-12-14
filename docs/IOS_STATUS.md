@@ -79,7 +79,8 @@ Build 1.4.0 (3) is in TestFlight. Fixes needed on the way: Flutter pinned to
 Steps 9 to 11 below are done.
 
 14 December 2026: 1.4.1 (build 6) built from `main` (new covers, poster
-cards, Urdu fixes) and submitted for App Review: Waiting for Review.
+cards, Urdu fixes) and submitted for App Review. Approved and live on the App Store the same
+day (released 14 Dec 2026, 04:57 UTC).
 Android 1.4.1 (9) uploaded to Play Console production (100% rollout) and
 sent for Google review the same day; managed publishing is off, so it goes
 live once approved.
